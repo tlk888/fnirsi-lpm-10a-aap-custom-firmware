@@ -5,7 +5,7 @@ from urllib.parse import unquote
 from pypdf import PdfReader
 
 ROOT=Path(__file__).resolve().parents[1]
-TOP=set("LICENSE NOTICE README.md README.ru.md CHANGELOG.md CONTRIBUTING.md CONTRIBUTING.ru.md SECURITY.md dev.py requirements.txt requirements-docs.txt .gitignore .gitattributes".split())
+TOP=set("LICENSE NOTICE README.md README.ru.md CHANGELOG.md CODE_OF_CONDUCT.md CONTRIBUTING.md CONTRIBUTING.ru.md SECURITY.md dev.py requirements.txt requirements-docs.txt .gitignore .gitattributes".split())
 TREE={".github":{".md",".yml"},"src":{".c",".h",".py"},"tests":{".py"},"tools":{".py"},"docs":{".md",".json",".png",".pdf"}}
 
 def files():
