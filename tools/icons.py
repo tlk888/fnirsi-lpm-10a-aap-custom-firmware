@@ -9,7 +9,7 @@ parser.add_argument("--write",action="store_true",help="Replace atlas010.h inten
 args=parser.parse_args()
 names=['SCAN','Cable Test','FLASH','Length','Cable Diag','POE','PoE Scope','SPEED',
        'Link Monitor','Link Quality','System','System Info','Settings','AAP Settings']
-# QC Test is drawn by the firmware. No factory icon bytes are stored in the atlas.
+# QC Test is drawn procedurally by sprite() in home010.h.
 buf=bytearray()
 for i,name in enumerate(names):
     data=encode(name,64 if i<11 else 48)

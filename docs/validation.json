@@ -1,6 +1,6 @@
 {
   "images": {
-    "tx": "b8336c7983b941ce8e20cc04839e8558dcf649aaef3322e427bfa73f38966ff7",
+    "tx": "203573b24e27d892aa61ab001c4040fcc46b84e1fc3571b58db9d28a0946dcb9",
     "rx": "6bccd77c29c26f6ae4dc47f2805b774959ed22331a34ff291fd63a7987831cec"
   },
   "target": "pair",
@@ -66,22 +66,22 @@
     "corner_px": 12,
     "side_outline_px": 2,
     "rgb_sha256": {
-      "tile00": "3c52f6a5a8f8feecb55f3c52f9d7a23811b639a43a88baca46cc58aa6e71523d",
-      "tile01": "3694094aaa325c2d3840c5801ad1e575673faed66d723783ad474be5a93f50d0",
-      "tile02": "05e2cc66e003afdb5e673263eeccc9eac7e0f64ea74be71ebc99953f7727e1a2",
-      "tile03": "d0cc9b4bf351f940f2e8ff6aa8904b385e2cee028663b2a984319776ab06611b",
-      "tile04": "987568b3b62fe9d004c08ed0360a1b592f7bccb57c7ea717a241c3bd0da95cc8",
-      "tile05": "f58159eefbfcc977225f62073ddb80ee92455fd116ff7446d5829aa9272f1b0d",
-      "tile06": "678d844b8914407bca181fdf32fdcbfa2da11ce6059da7e04ec8abee03666350",
-      "tile07": "04ab590c178da89bfd8719bf26c7612ac858d2b698495feb024e1ad21c1598fe",
-      "tile08": "17055b4bb2d7f84d4da4a0a2ba30f9319cb7a88cc2c4e406cffabfe53751e309",
-      "tile09": "c51c6c2f6a0d0368d8a41c3bd093caa86af5053163a7c8fe6b4ddf45211c5742",
-      "tile10": "50e96a6141ab16eef3e191067114944747582890d163e10ab300c6c3c92a298e",
-      "tile11": "3cb153dabe5c68707045636862f6beddcd10bf74a95abd56457ff6958bd2e8c7"
+      "tile00": "d829144cdcea5272b962c55e3c390da58d7330314af75bbc29daae0e428c72c8",
+      "tile01": "318cae3eebde5b8caa0e00ac93841fe66732f2a8cee74ff986aa1692f56ef25a",
+      "tile02": "0efda4db8af75213204acb72d3ed4a81a273abf1d3a92a5aedff6f0aac7bace7",
+      "tile03": "db4c7d00ec37eda668d3f162d8480561d091164c0cc75eb0b7c387c63d90b114",
+      "tile04": "e8e299196b16285130f57957f8ab314a30c552d0eed22dff2bb4843e56c2446b",
+      "tile05": "5079cf0a6bf23aee0f9d858338ba00a454f787a376fc6d01919b6a65ee532b16",
+      "tile06": "6798491dfca7fd3952417099cae0194549a382b91034dcd40d2200669c2014ee",
+      "tile07": "da353ba28260c4edd61061910ff475eeaccf96e6d49d4abaf37177f21709bd6f",
+      "tile08": "f3f286c3bc08d066c43d197f8f75c567b037d250419c3c2f26b26335227ecf68",
+      "tile09": "54c0d6e1b8a7f46ed62440cbdca85a44cf9267486da899f3601bcc5af492f206",
+      "tile10": "92c24aed9663f7bf2592f49bb0d7e901e949f420d5c325cf7ab194905b293d8a",
+      "tile11": "430a6251d0149fd14613c14b152dc90d8265315faf80ab6e88dd3335ea02c168"
     }
   },
   "audit": {
-    "sha256": "b8336c7983b941ce8e20cc04839e8558dcf649aaef3322e427bfa73f38966ff7",
+    "sha256": "203573b24e27d892aa61ab001c4040fcc46b84e1fc3571b58db9d28a0946dcb9",
     "ring": 8192,
     "wrap_checked": true,
     "adc_block": [
@@ -117,11 +117,54 @@
       ]
     ],
     "random_adc": 125,
-    "ram_bytes": 1528,
+    "ram_bytes": 1532,
     "rle_pixels": 36960
   },
+  "tx017": {
+    "status": "emulated",
+    "themes": 3,
+    "languages": 2,
+    "lcd_routes": 24,
+    "settings_cases": 81,
+    "temperature": {
+      "sha256": "203573b24e27d892aa61ab001c4040fcc46b84e1fc3571b58db9d28a0946dcb9",
+      "source": "synthetic ADC1",
+      "screens": {
+        "info17": {
+          "hash": "c286837fdf59ed90df764f1d82fccd804db5b62bf7b64c83b6ececef30fdc0ed"
+        },
+        "battery17": {
+          "hash": "0c17b3d4b14267c83321604dbfa47ff803461197ccdb2a4d238d997869007f56"
+        },
+        "ready17": {
+          "hash": "f27c03531ce5ee40209c9f23fe745ddd460730381d963984a9f3c7a9fc48a2d9"
+        },
+        "run17_en": {
+          "hash": "fed73ac3bdc6babd975546afdc79b4f065766b257caf45f20700a1edfc368ccd"
+        },
+        "run17_ru": {
+          "hash": "f6205e950d7f956316affa0e5740b334d5b419395d5fe16e4a3bc090d1ed5461"
+        },
+        "hold17_ru": {
+          "hash": "1e0c00a93d13eded8c5ad97d0fa32230d981ebf00ce5c0f9f08287ddd6c5b4bb"
+        },
+        "config17": {
+          "hash": "7f501948966d7801ac3bdfefeaee4334c0f7dfdc0e56c371151a03ee50dc859f"
+        },
+        "timeout17": {
+          "hash": "dfc08ca57f4bbbbeaa7210d315077656b66af6cccd70c22b9cb5e1c478df6cb0"
+        },
+        "run17_vector": {
+          "hash": "e6e132558915e24a7949af75aba1e98b70d6e42f129ec776d4331e84fa62b61c"
+        },
+        "sensor_en": {
+          "hash": "c4bf02f81ee01302a3f7c1d2f72f6b149f15d554893b79c0ba82afda0a557a94"
+        }
+      }
+    }
+  },
   "sound": {
-    "sha256": "b8336c7983b941ce8e20cc04839e8558dcf649aaef3322e427bfa73f38966ff7",
+    "sha256": "203573b24e27d892aa61ab001c4040fcc46b84e1fc3571b58db9d28a0946dcb9",
     "events": [
       [
         "System muted",
@@ -505,7 +548,7 @@
       }
     },
     "paired": {
-      "tx": "b8336c7983b941ce8e20cc04839e8558dcf649aaef3322e427bfa73f38966ff7",
+      "tx": "203573b24e27d892aa61ab001c4040fcc46b84e1fc3571b58db9d28a0946dcb9",
       "rx": "6bccd77c29c26f6ae4dc47f2805b774959ed22331a34ff291fd63a7987831cec",
       "words": [
         "0xb6b6",
@@ -603,7 +646,7 @@
         ]
       },
       "smart_irq": {
-        "tx": "b8336c7983b941ce8e20cc04839e8558dcf649aaef3322e427bfa73f38966ff7",
+        "tx": "203573b24e27d892aa61ab001c4040fcc46b84e1fc3571b58db9d28a0946dcb9",
         "first_ms": [
           241,
           241,

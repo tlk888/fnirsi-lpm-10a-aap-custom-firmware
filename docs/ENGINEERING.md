@@ -8,13 +8,19 @@
 |---|---|---|
 | TX image | [builder](../src/tx/aap012.py), [base](../src/tx/aap209.py) | File offsets are relative to the update container. TX address = 0x08009000 + offset. Preserve the 4096-byte header and reset vectors. |
 | TX UI | [dispatcher](../src/tx/tools012.c), [tiles](../src/tx/home010.h) | The cursor is independent of the stock mode. Each key must reach one handler. |
-| TX memory | [state](../src/tx/state010.h), [audit](../src/tx/check012.py) | The PoE ring wraps at 8192 bytes. Extra uses 1440 of 1536 reclaimed bytes. Test wrap and guard bytes together. |
+| TX memory | [state](../src/tx/state010.h), [audit](../src/tx/check012.py) | The PoE ring wraps at 8192 bytes. Extra uses 1532 of 1536 reclaimed bytes. Test wrap and guard bytes together. |
 | RX image | [builder](../src/rx003/build.py), [code](../src/rx003/aap.c) | RX address = 0x08005800 + offset. The state at 0x200005fc must end before 0x20000630. |
 | Pair | [public test](../tests/core.py), [full test](../src/rx003/paired.py) | Keep the ordinary Digital pattern and avoid early Smart Scan false lock. |
 
-The TX scripts reconstruct 001–004 in memory before applying the 015 changes. Numeric suffixes describe the implementation lineage. The 010 headers remain part of 015. Two RLE-packed bitmaps reclaim room for code and constants. The reference build leaves 1,657 and 4,801 bytes respectively. RX places 528 bytes in a reused region and 3,716 bytes at file offset 0x8000. Do not treat unused padding as confirmed writable flash.
+The TX scripts reconstruct 001–004 in memory before applying the 017 changes. Numeric suffixes describe the implementation lineage. The 010 headers remain part of 017. Two RLE-packed bitmaps reclaim room for code and constants. The reference build leaves 9,449 and 3,917 bytes respectively. RX places 528 bytes in a reused region and 3,716 bytes at file offset 0x8000. Do not treat unused padding as confirmed writable flash.
 
 In the [home menu](../src/tx/home010.h), `outer_corners` cuts 12 pixels at 45° and `home_slot` draws the port bezel. The [navigation test](../src/tx/xt012.py) checks the outline and marker position when moving between tiles and returning from each tool.
+
+## TX 017 · Radar / Vector
+
+[Status](../src/tx/status017.h) reserves x=98…142 for Scan. The CPU meter counts non-idle ticks over 1,000 scheduler ticks. The [temperature sampler](../src/tx/temp017.h) uses ADC1 channels 16 and 18, discards settling samples, trims extremes and restores configuration on return or timeout. The status cache and the manual session use separate storage. Background samples skip QC and active continuity acquisition. Battery protection stays on ADC2.
+
+[Sensor tests](../src/tx/temp017.py) exercise timeouts, out-of-range readings, calibration fallback, the manual session and the independent status cache. ADC inputs are simulated. [Status tests](../src/tx/status016.py) check glyphs, segment colours and the Scan marker. The third code region starts at file offset 0x48D00 in space reclaimed from the QC diagram. It has 56,795 bytes free in this build.
 
 ## Three measurement cases
 

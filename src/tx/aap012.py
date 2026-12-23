@@ -1,7 +1,7 @@
-"""Build 015 from the checked 004 core, verifying the intermediate image hashes."""
+"""Build 017 from the checked 004 core, verifying the intermediate image hashes."""
 from aap004 import build as prior,BASE,NAME,HERE,ROOT,asm,digest,require,CS,version
 import struct,os,subprocess,itertools,json,sys
-OUT=HERE/version(15)
+OUT=HERE/version(17)
 DEST=HERE.parent/'dist/tx'
 OLD=OUT/'baseline'
 ICON=0x332ed
@@ -9,6 +9,11 @@ CODE=0x33b80
 STOP=0x3c355
 DATA=0x3cc00
 END=0x453bd
+# ID 21 was a static 165 by 227 pinout. Preserve its header and intercept image().
+QC=0x48cc5
+RADAR=0x48d00
+LIMIT=QC+8+165*227*2
+assert LIMIT==0x5b16b
 MEM=0x20002b34
 OUT.mkdir(exist_ok=True)
 def compile_c():
@@ -25,9 +30,11 @@ SECTIONS {
  .app : { *(.text*) }
  . = %d;
  .const : { *(.rodata*) *(.data.rel.ro*) }
+ . = %d;
+ .radar : { *(.radar*) }
  .unsafe : { *(.bss*) *(.data*) *(COMMON) }
  /DISCARD/ : { *(.ARM.exidx*) *(.ARM.extab*) *(.comment*) }
-}'''%(BASE+CODE,BASE+DATA),encoding='ascii')
+}'''%(BASE+CODE,BASE+DATA,BASE+RADAR),encoding='ascii')
     run('-cc1','-triple','thumbv7em-none-unknown-eabi','-target-cpu','cortex-m4','-Oz','-ffreestanding','-fno-builtin','-Wall','-Werror','-Wno-deprecated-non-prototype','-emit-obj','../tools012.c','-o','tools.o')
     run('ld.lld','-T','link.ld','tools.o','-o','tools.elf')
     elf=(OUT/'tools.elf').read_bytes()
@@ -42,7 +49,8 @@ SECTIONS {
     require('.unsafe' not in names and h[names.index('.app')][3]==BASE+CODE,names)
     si=names.index('.symtab')
     syms={st(h[si][6],x):(p&~1)-BASE for x,p,z,t,o,ndx in struct.iter_unpack('<IIIBBH',sec(si)) if t&15==2}
-    require(h[names.index('.const')][3]==BASE+DATA,'const');return sec(names.index('.app')),syms,sec(names.index('.const'))
+    require(h[names.index('.const')][3]==BASE+DATA,'const');require(h[names.index('.radar')][3]==BASE+RADAR,'radar')
+    return sec(names.index('.app')),syms,sec(names.index('.const')),sec(names.index('.radar'))
 
 def extra_data():
     return {0xa1cc:(b'\x01\x20',b'\x02\x20'),0xa894:(b'Standard Type',b'Standard'+bytes(5)),0xa8a4:(b'Span Type',b'Span'+bytes(5)),
@@ -74,7 +82,11 @@ def build():
     fonts=tables()
     require(digest(orig[BASE12:BASE12+len(fonts)])=='cd1aa04353ddea3dc1f70f05fc6fbef3ade2a6c8f08415cd8e261d31431b5213','stock LCD fonts')
     b[BASE12:BASE12+len(fonts)]=fonts
-    code,s,ro=compile_c()
+    code,s,ro,radar=compile_c()
+    require(orig[QC:QC+8]==bytes.fromhex('0010a500e300011b') and orig[LIMIT:LIMIT+8]==bytes.fromhex('a73125001f00011b'),'QC bounds')
+    require(RADAR+len(radar)<=LIMIT,'radar section')
+    b[RADAR:RADAR+len(radar)]=radar
+    print('radar',len(radar),'free',LIMIT-RADAR-len(radar))
     print('app',len(code),STOP-CODE-len(code),'data',len(ro),END-DATA-len(ro),flush=True)
     rle=packed(struct.unpack_from('<18480H',orig,ICON+8))
     require(ICON+8+len(rle)<=CODE and CODE+len(code)<=STOP,'image budget')
@@ -106,8 +118,11 @@ def build():
     sites[0x1311c]='500ms'
     hook(0x7a34,'bl 0xfef8','battery_adc')
     hook(0x3398,'bl 0x69b4','new_cable')
+    hook(0x5b86,'bl 0x5b94','stock_header16')
     hook(0x6914,'bl 0x5b80','stock_frame')
-    hook(0x6776,'bl 0x58dc',0x58dc) # remove AAP Tools shortcut
+    for p in (0x6776,0x694a,0x5b8e):hook(p,'bl 0x58dc','battery_ui')
+    hook(0xdfc8,'push.w {r4-r11,lr}','fill16','b.w')
+    hook(0xdeb0,'push {r4,r5,lr}; mov r4,r0','pixel16','b.w')
     hook(0x6772,'bl 0x633c','home_tiles')
     hook(0x6792,'bl 0x633c','home_tiles')
     hook(0x109be,'bl 0x5104','top_port')
@@ -138,7 +153,7 @@ def build():
     edits={}
     edits[0x8918]=(b'https://t.me/tlk888\0',b'github.com/tlk888'.ljust(20,b'\0'))
     hook(0x10a86,'strb.w r0,[r1,#0xa5]','factory_language')
-    for p in (0x87d8,0x8937):edits[p]=(b'04',b'15')
+    for p in (0x87d8,0x8937):edits[p]=(b'04',b'17')
     for p in (0x59ee,0x59f2,0x59fa,0x59fe,0x5a0a,0x5a10,0x5a1a,0x5a20,0x5a2c,0x5a32):
         assert 176<=orig[p]<=215
         edits[p]=(orig[p:p+1],bytes([orig[p]+20]))
@@ -160,7 +175,7 @@ def build():
     for k in ['key','gui','sample','commit']:
         require(hex(BASE+f[k]+1) in (HERE/'tools012.c').read_text(encoding='utf-8'),k)
     require(b[:0x1400]==orig[:0x1400] and len(b)==len(orig),'container changed')
-    allow=set(range(ICON+8,STOP))|set(range(STOP+8,END))|{0x87d9,0x8938}
+    allow=set(range(RADAR,RADAR+len(radar)))|set(range(ICON+8,STOP))|set(range(STOP+8,END))|{0x87d9,0x8938}
     allow.update(range(BASE12,BASE12+len(fonts)))
     for p in sites:allow.update(range(p,p+4))
     for p,(before,after) in {**extra_data(),**edits}.items():

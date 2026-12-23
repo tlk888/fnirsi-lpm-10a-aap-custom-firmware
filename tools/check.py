@@ -43,13 +43,13 @@ def check():
     for lang in ['en','ru']:
         pdfs=sorted((ROOT/'docs/pdf'/lang).glob("*.pdf"))
         assert len(pdfs)==4
-        for i,(p,(w,h,n)) in enumerate(zip(pdfs,[(210,297,20),(90,160,2),(47,118,1),(120,20,1)])):
+        for i,(p,(w,h,n)) in enumerate(zip(pdfs,[(210,297,22),(90,160,2),(47,118,1),(120,20,1)])):
             doc=PdfReader(p)
             assert len(doc.pages)==n and not doc.is_encrypted
             if i==0:
                 assert len(doc.outline)==n
                 assert 'SMART SCAN / '+lang.upper() in ' '.join(doc.pages[0].extract_text().split())
-                for index,targets in [(1,[3,4,6,8,10,12,16,18,20]),(19,[5,5,6,7,9,11,15,17,18,19])]:
+                for index,targets in [(1,[3,4,6,8,10,12,16,18,20,21]),(19,[5,5,6,7,9,11,15,17,18,19])]:
                     assert [doc.get_page_number(a.get_object()['/Dest'][0].get_object())+1
                             for a in doc.pages[index].get('/Annots',[])]==targets
             for page in doc.pages:
@@ -72,10 +72,15 @@ def check():
     assert len(data["sound"]["events"])==25 and data["sound"]["sha256"]==data["images"]["tx"]
     assert len(data["wire_bars"]["screens"])==6 and data["wire_bars"]["stripe_px"]==7
     assert sum(data["tx_groups"].values())==184
+    ui=data['tx017']
+    assert (ui['themes'],ui['languages'],ui['lcd_routes'],ui['settings_cases'])==(3,2,24,81)
+    assert ui['temperature']['sha256']==data['images']['tx']
     from PIL import Image
     import hashlib
     tiles=data['home_menu']['rgb_sha256']
     assert set(tiles)=={f'tile{i:02}' for i in range(12)}
+    for shot in (ROOT/'docs/screens').glob('*.png'):
+        with Image.open(shot) as im:assert im.size==(240,320),shot
     for shot in (ROOT/'docs/screens').glob('tile*.png'):
         with Image.open(shot) as im:
             assert im.size==(240,320) and hashlib.sha256(im.convert('RGB').tobytes()).hexdigest()==tiles[shot.stem],shot

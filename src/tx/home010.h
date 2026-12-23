@@ -8,13 +8,31 @@ static U blend(U c,U bg,U a){
  }
  return out;
 }
-static void sprite(int id,int x,int y,U bg){
- if(id==2){F(0x6116)(x,y,4,1);return;}
+static EXT void sprite(int id,int x,int y,U bg){
+ if(id==2){
+  U lo=X.theme?ACCENT:0x07f6;
+  panel(x-25,y-24,43,41,0x0884,FG);
+  box(x-20,y-19,33,12,lo);
+  for(int j=0;j<8;j++)box(x-19+j*4,y-19,2,10,0x0884);
+  box(x-20,y-5,33,4,FG);box(x-16,y,25,7,FG);box(x-13,y+8,18,5,lo);
+  box(x-11,y+17,14,5,FG);box(x-8,y+22,8,5,lo);
+  panel(x-1,y-3,30,30,lo,0);
+  for(int j=0;j<7;j++)box(x+4+j,y+10+j,3,4,0);
+  for(int j=0;j<13;j++)box(x+10+j,y+16-j,3,4,0);
+  return;
+ }
  const B *p=art;
  for(int k=0;k<id-(id>2);k++)p+=2+p[0]+256*p[1];
  int size=p[2],colors=p[3];p+=4;
  H pal[64];
- for(int i=0;i<colors;i++,p+=3)pal[i]=blend(p[0]+256*p[1],bg,p[2]);
+ for(int i=0;i<colors;i++,p+=3){
+  U c=p[0]+256*p[1];
+  if(X.theme){
+   int r=c>>11,g=(c>>5)&63,b=c&31;
+   c=(r>20&&g>42&&b>20)?FG:(r>=16||g>=31||b>=16)?ACCENT:g>12?FRAME:0;
+  }
+  pal[i]=blend(c,ink(bg),p[2]);
+ }
  U left=0,c=0;
  for(int j=0;j<size;j++){
   F(0xe448)(x-size/2,y-size/2+j);F(0xea5c)();
@@ -25,6 +43,11 @@ static void sprite(int id,int x,int y,U bg){
  }
 }
 static void mark(int kind,int x,int y){
+ if(X.theme){
+  U w=kind?34:26;
+  panel(x-w/2,y-6,w,19,SELECTED,FRAME);
+  txt(x-(kind?12:8),y-5,kind?"AAP":"XT",kind?FG:ACCENT,SELECTED);return;
+ }
  static const B letters[][7]={{17,17,10,4,10,17,17},{31,4,4,4,4,4,4},{14,17,17,31,17,17,17},{30,17,17,30,16,16,16}};
  int n=kind?3:2,w=n*7-2;x-=w/2;
  box(x-4,y-3,w+8,13,0x10e4);box(x-6,y-1,w+12,9,0x10e4);
@@ -49,7 +72,7 @@ static void tile(int i){
  for(const char *p=name;*p;p++)if(((B)*p&192)!=128)n++;
  txt(x-4*n,50+140*(j/2),name,FG,b);
  sprite(i,x,106+y,b);
- if(i!=2&&i!=11)mark(i==5||i==7||i==9||i==10,x,148+y);
+ if(i!=11)mark(i==5||i==7||i==9||i==10,x,148+y);
 }
 void top_port(U unused,U on){
  for(int i=0;i<5;i++)box(104+i,3+i,33-2*i,1,on?0x7e0:0);
@@ -87,7 +110,87 @@ static void home_slot(U top, int center){
   if(w)box(top?center-w:x,top?y:center-w,top?2*w+1:1,top?1:2*w+1,0);
  }
 }
+static EXT void scale16(int x,int y,int span,int steps,int hot){
+ for(int j=0;j<=steps;j++){
+  int major=!(j%4);
+  box(x+j*span/steps,y,major?2:1,major?5:3,major?ACCENT:0x3351);
+ }
+ if(hot>=0)box(x+hot*span/steps-3,y,8,5,ACCENT);
+}
+static EXT void corners(int x,int y,int w,int h,U c){
+ for(int i=0;i<4;i++){
+  box(x+(i&1?w-8:0),y+(i&2?h-2:0),8,2,c);
+  box(x+(i&1?w-2:0),y+(i&2?h-8:0),2,8,c);
+ }
+}
+static EXT void vector_tile(int i){
+ int x=4+117*(i%2),y=37+141*((i/2)%2),sel=i==S.choice;
+ U bg=sel?SELECTED:SURFACE,edge=sel?ACCENT:FRAME;
+ box(x,y,112,136,0);
+ box(x,y+8,112,120,edge);
+ box(x+1,y+8,110,120,bg);
+ for(int j=0;j<8;j++){
+  box(x+8-j,y+j,96+2*j,1,edge);box(x+8-j,y+135-j,96+2*j,1,edge);
+  if(j){box(x+9-j,y+j,94+2*j,1,bg);box(x+9-j,y+135-j,94+2*j,1,bg);}
+ }
+ if(sel){
+  for(int j=1;j<8;j++)box(x+8-j,y+j,96+2*j,1,edge);
+  box(x,y+8,112,20,edge);
+  for(int j=0;j<3;j++)box(x+8+5*j,y+126,3,3,edge);
+ }
+ int n=0;const char *name=titles[i][S.ru];
+ for(const char *p=name;*p;p++)if(((B)*p&192)!=128)n++;
+ txt(x+55-4*n,y+7,name,sel?0:FG,sel?edge:bg);
+ sprite(i,x+55,y+67,bg);
+ if(i!=11)mark(i==5||i==7||i==9||i==10,x+55,y+113);
+}
+static EXT void row16(int i){
+ int y=143+(i%4)*43;U sel=i==S.choice,b=sel?SELECTED:SURFACE;
+ box(4,y,222,40,b);box(4,y,4,40,sel?ACCENT:FRAME);
+ char tag[3]={'0'+(i+1)/10,'0'+(i+1)%10,0};
+ txt(20,y+11,tag,sel?ACCENT:GRAY,b);
+ txt(53,y+11,titles[i][S.ru],sel?FG:GRAY,b);
+ if(sel){
+  box(9,y+1,216,1,0x2353);box(9,y+38,216,1,0x2353);
+  box(11,y+7,34,26,ACCENT);txt(20,y+11,tag,0,ACCENT);
+  for(int j=0;j<3;j++)for(int k=0;k<7;k++){
+   box(190+9*j+k,y+13+k,3,2,j==2?ACCENT:0x3414);
+   box(190+9*j+k,y+25-k,3,2,j==2?ACCENT:0x3414);
+  }
+ }else box(44,y+10,1,20,FRAME);
+}
+static EXT void terminal(int old){
+ int i=S.choice,all=old<0||i/4!=old/4;
+ if(old<0){box(0,24,240,296,0);box(0,24,240,1,FRAME);}
+ if(X.theme==1){
+  box(4,31,222,102,SURFACE);corners(4,31,222,102,ACCENT);
+  scale16(19,35,192,32,-1);
+  box(86,50,1,62,FRAME);
+  box(94,79,106,1,0x3391);
+  box(94,79,20,2,ACCENT);
+  for(int n=0;n<12;n++)box(20+n*16,121,13,4,n==i?ACCENT:(n/4==i/4?0x2b74:FRAME));
+  sprite(i,49,82,SURFACE);
+  txt(94,57,titles[i][S.ru],FG,SURFACE);
+  char idx[]={'0'+(i+1)/10,'0'+(i+1)%10,' ','/',' ','1','2',0};
+  txt(94,88,idx,GRAY,SURFACE);
+  if(i!=11)mark(i==5||i==7||i==9||i==10,191,93);
+  for(int j=i&~3;j<(i&~3)+4;j++)if(all||j==old||j==i)row16(j);
+  box(226,60,14,170,0);
+ }else{
+  for(int j=0;j<3;j++)box(95+j*18,29,14,3,j==i/4?ACCENT:FRAME);
+  if(all)for(int j=i&~3;j<(i&~3)+4;j++)vector_tile(j);
+  else{
+   vector_tile(old);vector_tile(i);
+   if(port(old)<2&&port(old)!=port(i))vector_tile((i&~3)+port(old)*2+1);
+  }
+  box(233,58,7,175,0);
+ }
+ if(i==0){home_slot(1,120);for(int j=0;j<5;j++)box(104+j,6+j,33-2*j,1,0x7e0);}
+ else box(98,3,45,12,0);
+ if(port(i)<2){home_slot(0,86+116*port(i));F(0x5104)(port(i),1);}
+}
 static void paint(int old){
+ if(X.theme){U saved=W(0x20000190);terminal(old);W(0x20000190)=saved;return;}
  int i=S.choice;
  U save=W(0x20000190);
  if(old<0||i/4!=old/4){
@@ -125,13 +228,21 @@ void home_tiles(U update){
 }
 static void sysitem(int j){
  int y=55+j*76;U sel=X.system==j,b=sel?GOLD:PANEL;
- panel(9,y,219,68,b,sel?0xffe0:BORDER);
+ if(X.theme){
+  box(9,y,219,68,b);
+  if(X.theme==1){
+   box(9,y,4,68,sel?ACCENT:FRAME);
+   if(sel){corners(14,y,214,68,ACCENT);}
+  }
+  else corners(9,y,219,68,sel?ACCENT:FRAME);
+ }else panel(9,y,219,68,b,sel?0xffe0:BORDER);
  sprite(j+12,43,y+34,b);
  txt(81,y+26,titles[j+12][S.ru],FG,b);
  txt(208,y+26,">",sel?0xffe0:GRAY,b);
 }
 static void menu(void){
- head(titles[11][S.ru]);F(0x62fc)();
+ head(titles[11][S.ru]);if(!X.theme)F(0x62fc)();
  for(int j=0;j<3;j++)sysitem(j);
- txt(16,288,L("[M] Open    [Power] Back","[M] Выбор  [Power] Назад"),FG,PANEL);
+ if(X.theme==1)hint16(288,L("[M] Open    [Power] Back","[M] Выбор  [Power] Назад"),BG);
+ else txt(16,288,L("[M] Open    [Power] Back","[M] Выбор  [Power] Назад"),X.theme?ACCENT:FG,X.theme?0:PANEL);
 }

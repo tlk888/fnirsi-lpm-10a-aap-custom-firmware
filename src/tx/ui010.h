@@ -3,7 +3,7 @@ static void hex4(int x,int y,U v){
  t(x,y,b,FG);
 }
 static void battery_graph(void){
- sheet(L("Battery  2/2","АКБ  2/2"));
+ sheet(L("Battery  2/3","АКБ  2/3"));
  U v=S.batSeen?S.latestMV:F(0x7ba8)();
  t(15,61,L("NOW MV","Сейчас мВ"),GRAY);num(113,61,v,GREEN);num(164,61,S.gaugeInit?S.gauge:0,FG);t(192,61,"%",FG);
  t(15,84,L("MIN / MAX","Мин / макс"),GRAY);
@@ -19,5 +19,5 @@ static void battery_graph(void){
  t(15,214,L("LOW / CANCEL","Низк / отмен"),GRAY);num(123,214,X.bevents,FG);num(176,214,S.cancelled,FG);
  t(15,237,L("UPTIME S","Работа с"),GRAY);num(123,237,ticks/1000,FG);
  t(15,257,L("64 POINTS / >=5S","64 Точки / >=5с"),BLUE);
- foot(L("[<>] Info     [M] Update","[<>] Инфо [M] Обновить"));
+ foot(L("[>] Temp  [<] Info","[>] Темп.  [<] Инфо"));
 }

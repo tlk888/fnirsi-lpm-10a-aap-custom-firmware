@@ -1,4 +1,4 @@
-"""Additional independent offline checks for the TX 015 build."""
+"""Additional independent offline checks for the TX 017 build."""
 from pathlib import Path
 w=Path(__file__).resolve().parent
 from pathlib import Path
@@ -57,13 +57,14 @@ class Device:
 
 from aap209 import stock
 old=stock()
-aap=(W/'2.0.9-aap-015/baseline/LPM-10A_TX_V2.0.9_260907.bin').read_bytes()
-o=W/'2.0.9-aap-015'
+aap=(W/'2.0.9-aap-017/baseline/LPM-10A_TX_V2.0.9_260907.bin').read_bytes()
+o=W/'2.0.9-aap-017'
 image=(o/'candidate.dat').read_bytes()
 sym,sites=json.loads((o/'candidate.json').read_text())
 assert len(image)==393216 and image[:0x1400]==aap[:0x1400]
-assert image.count(b'2.0.9-aap-015')==2 and b'2.0.9-AAP-015' in image
-assert b'2.0.9-aap-014' not in image and b'2.0.9-AAP-014' not in image
+assert b'017 TEST' not in image
+assert image.count(b'2.0.9-aap-017')==2 and b'2.0.9-AAP-017' in image
+assert b'2.0.9-aap-016' not in image and b'2.0.9-AAP-016' not in image
 assert len([p for p,v in sites.items() if v=='8192 ring'])==11
 d=Device(image); cpu=d.c
 cpu.mem_write(0x2000015f,b'\x32')
@@ -98,7 +99,9 @@ for start in (0x332ed,0x3c355):
   s.extend(image[begin:begin+2]*n)
  assert s==old[start+8:start+8+36960]
 from font015 import BASE12, tables
-assert image[0x453bd:BASE12]==aap[0x453bd:BASE12]
+assert image[0x453bd:0x48d00]==aap[0x453bd:0x48d00]
+assert image[0x5b16b:BASE12]==aap[0x5b16b:BASE12]
+assert d.init[0xe8+21*4:0xec+21*4]==p32(base+0x48cc5)
 assert image[BASE12:BASE12+2660]==tables()
 assert image[BASE12+2660:0x5f0b8]==aap[BASE12+2660:0x5f0b8]
 # Real Thumb operations at ring endpoint, stock reset clear and capture across wrap.
@@ -126,5 +129,5 @@ for idx in [0,1,118,119,120,8191]:
  assert cpu.mem_read(ram+0x2a84,120)==(ring+ring)[8192+idx-119:8192+idx+1]
 assert cpu.mem_read(ram+0x2441,1539)==b'\x7e'*1539
 r=dict(sha256=sha(image),ring=8192,wrap_checked=True,adc_block=history,random_adc=125,ram_bytes=d.call(sym['ram_size'],[]),rle_pixels=36960)
-(o/'audit15.json').write_text(json.dumps(r,indent=2))
+(o/'audit17.json').write_text(json.dumps(r,indent=2))
 print(r)

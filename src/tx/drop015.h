@@ -17,25 +17,27 @@ static void spawn(void){
  X.col=2;X.line=0;
  if(!fits(X.shape,2,0))X.paused=2;
 }
-void settle(void){
+EXT void settle(void){
  for(int i=0;i<9;i++)if(X.shape&(1u<<i))
   X.grid[X.line+i/3]|=(1u+X.kind15%5)<<(4*(X.col+i%3));
- int to=14;
+ int to=14;U cleared=0;
  for(int y=13;y>=0;y--){
   U v=X.grid[y],occupied=v|(v>>1)|(v>>2);
   if((occupied&0x11111111)==0x11111111){
-   if(X.score<255)X.score++;
-   if(X.score>X.best)X.best=X.score;
+   cleared++;
   }else X.grid[--to]=v;
  }
  while(to)X.grid[--to]=0;
- spawn();if(X.score==255)X.paused=3;
+ X.lines+=cleared;
+ X.score+=cleared*(cleared+1)/2;
+ if(X.score>X.best)X.best=X.score;
+ spawn();if(X.lines>=250)X.paused=3;
 }
 static void part(int x,int y,U color){
  box(x,y,15,14,color);
  if(color){box(x+1,y+1,13,1,FG);box(x+2,y+5,11,7,PANEL);for(int i=0;i<4;i++)box(x+4+i*2,y+6,1,4,0xff69);}
 }
-static void board(void){
+static EXT void board(void){
  U shape=X.shape,col=1+X.kind15%5;
  int end=X.line;
  while(fits(shape,X.col,end+1))end++;
@@ -56,27 +58,32 @@ static void board(void){
  t(153,63,L("Next","Далее"),GRAY);
  for(int j=0;j<9;j++)if(pieces[X.next]&(1u<<j))
   part(157+16*(j%3),85+15*(j/3),colors[1+X.next%5]);
- t(153,139,L("Lines","Ряды"),GRAY);num(153,159,X.score,BLUE);
- t(153,186,L("Best","Рекорд"),GRAY);num(153,206,X.best,YEL);
- t(153,235,"[M]",GRAY);
- t(153,254,X.paused>1?L("Restart","Заново"):X.paused?L("Resume","Дальше"):L("Pause","Пауза"),GREEN);
+ t(150,133,L("Score","Очки"),GRAY);num(150,151,100*X.score,BLUE);
+ t(150,174,L("Best","Рекорд"),GRAY);num(150,192,100*X.best,YEL);
+ t(150,216,L("Level","Уров."),GRAY);num(201,216,level16()+1,FG);
+ t(150,236,L("Lines","Ряды"),GRAY);num(197,236,X.lines,FG);
+ t(150,258,X.paused>1?L("Restart","Заново"):X.paused?L("Resume","Дальше"):L("Pause","Пауза"),GREEN);
  if(X.paused){
   panel(17,140,120,40,BG,BORDER);
   t(28,152,X.paused==1?L("Paused","Пауза"):X.paused==2?L("Grid full","Поле полно"):L("All clear","Победа"),YEL);
  }
 }
-static void play(int k){
+static EXT void play(int k){
  if(k==-1||(k==4&&X.paused>=2)){
   for(int j=0;j<14;j++)X.grid[j]=0;
-  X.score=X.paused=0;X.seed=ticks^X.seed;X.next=pick();spawn();
+  X.lines=X.score=X.paused=X.step=0;X.seed=ticks^X.seed;X.next=pick();spawn();
   sheet("Wire Drop");
-  foot(L("[Up] Turn  [Down] Drop","[В] Поворот  [Н] Сброс"));
- }else if(k==4&&X.paused<2)X.paused^=1;
+  if(X.theme){
+   box(11,60,133,1,ACCENT);box(11,274,133,1,ACCENT);
+   box(11,61,1,213,ACCENT);box(143,61,1,213,ACCENT);
+  }
+
+ }else if(k==3&&X.paused<2){X.paused^=1;X.step=0;if(!X.paused)box(17,140,120,40,BG);}
  else if(X.paused)return;
  else if(k==1||k==5){
   int x=X.col+(k==1?1:-1);
   if(fits(X.shape,x,X.line))X.col=x;
- }else if(k==3){
+ }else if(k==4){
   U n=0;
   for(int j=0;j<9;j++)if(X.shape&(1u<<j))n|=1u<<(3*(j%3)+2-j/3);
   while(n&&!(n&73))n>>=1;
@@ -86,9 +93,11 @@ static void play(int k){
    if(fits(n,x,X.line)){X.shape=n;X.col=x;break;}
   }
  }else if(k==2||k==6){
+  X.step=0;
   if(k==2)while(fits(X.shape,X.col,X.line+1))X.line++;
   if(!fits(X.shape,X.col,X.line+1))settle();
   else X.line++;
  }else return;
+ if(k<0||k==3||k==4||X.paused>1)foot(X.paused>1?L("[M] Restart  [Power] Back","[M] Заново [Power] Назад"):L("[M] Turn  [Up] Pause","[M] Поворот  [В] Пауза"));
  board();
 }
