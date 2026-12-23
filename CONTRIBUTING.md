@@ -18,4 +18,4 @@ Create one short-lived branch per task, for example `feat/poe-cursors`, `fix/tx-
 
 Contribute only work you are authorized to submit under [Apache-2.0](LICENSE). By intentionally submitting a contribution for inclusion, you offer it on those terms in accordance with section 5, unless explicitly stated otherwise or a separate agreement applies. Other terms must be discussed before merge. You retain your copyright. No copyright assignment or separate CLA is requested. Respect any separate notices. Do not copy manufacturer code, disassembly dumps, proprietary assets or confidential work into a PR.
 
-Never send personal data in a public issue. See [security reporting](SECURITY.md).
+Never send personal data in a public issue. See [security reporting](SECURITY.md) and the [Code of Conduct](CODE_OF_CONDUCT.md).
