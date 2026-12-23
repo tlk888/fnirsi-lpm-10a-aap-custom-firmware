@@ -4,6 +4,8 @@
 
 **FNIRSI LPM-10A · AAP firmware by [A.A. Penkovskiy](https://t.me/tlk888).** Cable tracing, intermittent contact testing, PoE startup capture and gigabit link monitoring.
 
+**Repositories:** [GitHub](https://github.com/tlk888/fnirsi-lpm-10a-aap-custom-firmware) · [GitVerse](https://gitverse.ru/tlk/fnirsi-lpm-10a-aap-custom-firmware)
+
 ## Download firmware
 
 | Device | Ready-to-install ZIP | File to copy over USB |
@@ -11,7 +13,7 @@
 | TX · Transmitter | [**Download TX 017**](https://github.com/tlk888/fnirsi-lpm-10a-aap-custom-firmware/releases/download/tx017-rx003/AAP-LPM-10A-TX-017.zip) | `LPM-10A_TX_V2.0.9_260907.bin` |
 | RX · Receiver | [**Download RX 003**](https://github.com/tlk888/fnirsi-lpm-10a-aap-custom-firmware/releases/download/tx017-rx003/AAP-LPM-10A-RX-003.zip) | `UPDATE.bin` |
 
-[**Download all eight PDFs**](https://github.com/tlk888/fnirsi-lpm-10a-aap-custom-firmware/releases/download/tx017-rx003/AAP-LPM-10A-Manuals.zip) · [SHA256SUMS](https://github.com/tlk888/fnirsi-lpm-10a-aap-custom-firmware/releases/download/tx017-rx003/SHA256SUMS) · [Release TX 017 + RX 003](https://github.com/tlk888/fnirsi-lpm-10a-aap-custom-firmware/releases/tag/tx017-rx003)
+[**Download all eight PDFs**](https://github.com/tlk888/fnirsi-lpm-10a-aap-custom-firmware/releases/download/tx017-rx003/AAP-LPM-10A-Manuals.zip) · [SHA256SUMS](https://github.com/tlk888/fnirsi-lpm-10a-aap-custom-firmware/releases/download/tx017-rx003/SHA256SUMS) · [GitHub release](https://github.com/tlk888/fnirsi-lpm-10a-aap-custom-firmware/releases/tag/tx017-rx003) · [GitVerse releases](https://gitverse.ru/tlk/fnirsi-lpm-10a-aap-custom-firmware/releases)
 
 Extract the ZIP, read **INSTALL.txt** and copy the matching BIN with its original name. If your probe already runs RX 003, update TX only.
 
@@ -138,6 +140,6 @@ python -B dev.py core
 
 [Research roadmap](docs/ROADMAP.md) · [Share a field report](.github/ISSUE_TEMPLATE/report.md) · [Submit a change](CONTRIBUTING.md)
 
-Used AAP in the field? Give the project a ★ on GitHub.
+Used AAP in the field? Give the project a ★ on [GitHub](https://github.com/tlk888/fnirsi-lpm-10a-aap-custom-firmware) or [GitVerse](https://gitverse.ru/tlk/fnirsi-lpm-10a-aap-custom-firmware).
 
 **Custom firmware development** — [A.A. Penkovskiy · @tlk888](https://t.me/tlk888). Include the model, hardware revision, intended behaviour and acceptance test.

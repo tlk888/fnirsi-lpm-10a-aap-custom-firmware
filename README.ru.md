@@ -4,6 +4,8 @@
 
 **FNIRSI LPM-10A · прошивка AAP от [A.A. Penkovskiy](https://t.me/tlk888).** Поиск кабеля, контроль контактов при изгибе, запись запуска PoE и мониторинг гигабитной линии.
 
+**Репозитории:** [GitHub](https://github.com/tlk888/fnirsi-lpm-10a-aap-custom-firmware) · [GitVerse](https://gitverse.ru/tlk/fnirsi-lpm-10a-aap-custom-firmware)
+
 ## Скачать прошивку
 
 | Устройство | Готовый ZIP | Файл для копирования по USB |
@@ -11,7 +13,7 @@
 | TX · Передатчик | [**Скачать TX 017**](https://github.com/tlk888/fnirsi-lpm-10a-aap-custom-firmware/releases/download/tx017-rx003/AAP-LPM-10A-TX-017.zip) | `LPM-10A_TX_V2.0.9_260907.bin` |
 | RX · Щуп | [**Скачать RX 003**](https://github.com/tlk888/fnirsi-lpm-10a-aap-custom-firmware/releases/download/tx017-rx003/AAP-LPM-10A-RX-003.zip) | `UPDATE.bin` |
 
-[**Скачать все восемь PDF**](https://github.com/tlk888/fnirsi-lpm-10a-aap-custom-firmware/releases/download/tx017-rx003/AAP-LPM-10A-Manuals.zip) · [SHA256SUMS](https://github.com/tlk888/fnirsi-lpm-10a-aap-custom-firmware/releases/download/tx017-rx003/SHA256SUMS) · [Выпуск TX 017 + RX 003](https://github.com/tlk888/fnirsi-lpm-10a-aap-custom-firmware/releases/tag/tx017-rx003)
+[**Скачать все восемь PDF**](https://github.com/tlk888/fnirsi-lpm-10a-aap-custom-firmware/releases/download/tx017-rx003/AAP-LPM-10A-Manuals.zip) · [SHA256SUMS](https://github.com/tlk888/fnirsi-lpm-10a-aap-custom-firmware/releases/download/tx017-rx003/SHA256SUMS) · [Релиз на GitHub](https://github.com/tlk888/fnirsi-lpm-10a-aap-custom-firmware/releases/tag/tx017-rx003) · [Релизы на GitVerse](https://gitverse.ru/tlk/fnirsi-lpm-10a-aap-custom-firmware/releases)
 
 Распакуйте ZIP, откройте **INSTALL.txt** и скопируйте BIN под исходным именем. Если на щупе уже стоит RX 003, обновите только TX.
 
@@ -138,6 +140,6 @@ python -B dev.py core
 
 [План исследований](docs/ROADMAP.md) · [Отчёт с объекта](.github/ISSUE_TEMPLATE/report.md) · [Как предложить изменения](CONTRIBUTING.ru.md)
 
-Пригодилось на объекте? Поставьте ★ на GitHub.
+Пригодилось на объекте? Поставьте ★ на [GitHub](https://github.com/tlk888/fnirsi-lpm-10a-aap-custom-firmware) или [GitVerse](https://gitverse.ru/tlk/fnirsi-lpm-10a-aap-custom-firmware).
 
 **Разработка прошивок на заказ** — [A.A. Penkovskiy · @tlk888](https://t.me/tlk888). Укажите модель, ревизию, задачу и способ проверки.
