@@ -1,6 +1,6 @@
 # LPM-10A AAP
 
-[Русский](README.ru.md) · [Full guide · 20 pages](docs/pdf/en/01_LPM-10A_AAP_015_003_EN.pdf) · [Build and test](docs/DEVELOPMENT.md) · [Contribute](CONTRIBUTING.md) · [![Emulator checks](https://github.com/tlk888/fnirsi-lpm-10a-aap-custom-firmware/actions/workflows/core.yml/badge.svg?branch=main)](https://github.com/tlk888/fnirsi-lpm-10a-aap-custom-firmware/actions/workflows/core.yml)
+[Русский](README.ru.md) · [Full guide · 22 pages](docs/pdf/en/01_LPM-10A_AAP_017_003_EN.pdf) · [Build and test](docs/DEVELOPMENT.md) · [Contribute](CONTRIBUTING.md) · [![Emulator checks](https://github.com/tlk888/fnirsi-lpm-10a-aap-custom-firmware/actions/workflows/core.yml/badge.svg?branch=main)](https://github.com/tlk888/fnirsi-lpm-10a-aap-custom-firmware/actions/workflows/core.yml)
 
 **FNIRSI LPM-10A · AAP firmware by [A.A. Penkovskiy](https://t.me/tlk888).** Cable tracing, intermittent contact testing, PoE startup capture and gigabit link monitoring.
 
@@ -8,29 +8,45 @@
 
 | Device | Ready-to-install ZIP | File to copy over USB |
 |---|---|---|
-| TX · Transmitter | [**Download TX 015**](https://github.com/tlk888/fnirsi-lpm-10a-aap-custom-firmware/releases/download/tx015-rx003/AAP-LPM-10A-TX-015.zip) | `LPM-10A_TX_V2.0.9_260907.bin` |
-| RX · Receiver | [**Download RX 003**](https://github.com/tlk888/fnirsi-lpm-10a-aap-custom-firmware/releases/download/tx015-rx003/AAP-LPM-10A-RX-003.zip) | `UPDATE.bin` |
+| TX · Transmitter | [**Download TX 017**](https://github.com/tlk888/fnirsi-lpm-10a-aap-custom-firmware/releases/download/tx017-rx003/AAP-LPM-10A-TX-017.zip) | `LPM-10A_TX_V2.0.9_260907.bin` |
+| RX · Receiver | [**Download RX 003**](https://github.com/tlk888/fnirsi-lpm-10a-aap-custom-firmware/releases/download/tx017-rx003/AAP-LPM-10A-RX-003.zip) | `UPDATE.bin` |
 
-[**Download all eight PDFs**](https://github.com/tlk888/fnirsi-lpm-10a-aap-custom-firmware/releases/download/tx015-rx003/AAP-LPM-10A-Manuals.zip) · [SHA256SUMS](https://github.com/tlk888/fnirsi-lpm-10a-aap-custom-firmware/releases/download/tx015-rx003/SHA256SUMS) · [Release TX 015 + RX 003](https://github.com/tlk888/fnirsi-lpm-10a-aap-custom-firmware/releases/tag/tx015-rx003)
+[**Download all eight PDFs**](https://github.com/tlk888/fnirsi-lpm-10a-aap-custom-firmware/releases/download/tx017-rx003/AAP-LPM-10A-Manuals.zip) · [SHA256SUMS](https://github.com/tlk888/fnirsi-lpm-10a-aap-custom-firmware/releases/download/tx017-rx003/SHA256SUMS) · [Release TX 017 + RX 003](https://github.com/tlk888/fnirsi-lpm-10a-aap-custom-firmware/releases/tag/tx017-rx003)
 
 Extract the ZIP, read **INSTALL.txt** and copy the matching BIN with its original name. If your probe already runs RX 003, update TX only.
 
+## TX 017 · Three display themes
+
+**System → AAP Settings → Theme** · Select with ← →. Hold Power for a normal shutdown to save the theme.
+
+| FNIRSI/AAP · classic tiles | AAP Radar · list | AAP Vector · tiles |
+|:---:|:---:|:---:|
+| ![FNIRSI/AAP](docs/screens/classic_menu.png) | ![Radar](docs/screens/radar_menu.png) | ![Vector](docs/screens/vector_menu.png) |
+
+**Radar** · ↑ ↓ selects a tool. ← → jumps four entries. **Vector** · bright selection and a cut-corner tile grid. Both show sound, CPU load, MCU temperature, voltage and a ten-segment battery. The centre stays clear for the Scan jack marker.
+
+| QC Test XT · ← → T568A/B | MCU Temp · System Info 3/3 | Theme selector |
+|:---:|:---:|:---:|
+| ![QC Test on Radar](docs/screens/radar_qc.png) | ![MCU Temp](docs/screens/mcu_temp.png) | ![AAP Settings](docs/screens/radar_theme.png) |
+
+**MCU Temp** · Open System Info, press ←, then [M] to start or stop. The status bar shows whole degrees. The page shows tenths, min/max and raw ADC channels. Readings reflect chip temperature. See [field guide, pages 21–22](docs/pdf/en/01_LPM-10A_AAP_017_003_EN.pdf#page=21).
+
 ## Screens side by side
 
-Emulator captures at 240 × 320. Each pair shows stock TX 2.0.9 on the left and AAP TX 015 on the right.
+Emulator captures at 240 × 320. Each pair shows stock TX 2.0.9 on the left and AAP TX 017 on the right.
 
-| FNIRSI 2.0.9 | AAP TX 015 | FNIRSI 2.0.9 | AAP TX 015 |
+| FNIRSI 2.0.9 | AAP TX 017 | FNIRSI 2.0.9 | AAP TX 017 |
 |:---:|:---:|:---:|:---:|
-| **Cable Test**<br>![FNIRSI 2.0.9 · Cable Test](docs/screens/fnirsi_wire.png) | **Cable Test**<br>![AAP TX 015 · Cable Test](docs/screens/en_rx.png) | **Main menu**<br>![FNIRSI 2.0.9 · Main menu](docs/screens/fnirsi_menu.png) | **Main menu**<br>![AAP TX 015 · Main menu](docs/screens/tile01.png) |
-| **Scan**<br>![FNIRSI 2.0.9 · Scan](docs/screens/fnirsi_scan.png) | **Smart Scan**<br>![AAP TX 015 · Smart Scan](docs/screens/smart_auto.png) | **Flash**<br>![FNIRSI 2.0.9 · Flash](docs/screens/fnirsi_flash.png) | **Flash · Custom**<br>![AAP TX 015 · Flash · Custom](docs/screens/pulse.png) |
-| **Length**<br>![FNIRSI 2.0.9 · Length](docs/screens/fnirsi_length.png) | **Length**<br>![AAP TX 015 · Length](docs/screens/aap_length.png) | **Speed**<br>![FNIRSI 2.0.9 · Speed](docs/screens/fnirsi_speed.png) | **Speed**<br>![AAP TX 015 · Speed](docs/screens/en_stock_speed.png) |
-| **PoE**<br>![FNIRSI 2.0.9 · PoE](docs/screens/fnirsi_poe.png) | **PoE**<br>![AAP TX 015 · PoE](docs/screens/en_stock_poe.png) | **Settings**<br>![FNIRSI 2.0.9 · Settings](docs/screens/fnirsi_settings.png) | **System**<br>![AAP TX 015 · System](docs/screens/open11.png) |
+| **Cable Test**<br>![FNIRSI 2.0.9 · Cable Test](docs/screens/fnirsi_wire.png) | **Cable Test**<br>![AAP TX 017 · Cable Test](docs/screens/en_rx.png) | **Main menu**<br>![FNIRSI 2.0.9 · Main menu](docs/screens/fnirsi_menu.png) | **Main menu**<br>![AAP TX 017 · Main menu](docs/screens/tile01.png) |
+| **Scan**<br>![FNIRSI 2.0.9 · Scan](docs/screens/fnirsi_scan.png) | **Smart Scan**<br>![AAP TX 017 · Smart Scan](docs/screens/smart_auto.png) | **Flash**<br>![FNIRSI 2.0.9 · Flash](docs/screens/fnirsi_flash.png) | **Flash · Custom**<br>![AAP TX 017 · Flash · Custom](docs/screens/pulse.png) |
+| **Length**<br>![FNIRSI 2.0.9 · Length](docs/screens/fnirsi_length.png) | **Length**<br>![AAP TX 017 · Length](docs/screens/aap_length.png) | **Speed**<br>![FNIRSI 2.0.9 · Speed](docs/screens/fnirsi_speed.png) | **Speed**<br>![AAP TX 017 · Speed](docs/screens/en_stock_speed.png) |
+| **PoE**<br>![FNIRSI 2.0.9 · PoE](docs/screens/fnirsi_poe.png) | **PoE**<br>![AAP TX 017 · PoE](docs/screens/en_stock_poe.png) | **Settings**<br>![FNIRSI 2.0.9 · Settings](docs/screens/fnirsi_settings.png) | **System**<br>![AAP TX 017 · System](docs/screens/open11.png) |
 
 **Length** · Same input on pair 1–2. The stock display reads 13 m, AAP reads 12.5 m.
 
 ### Additional AAP screens
 
-**TX 015** · Two independent tools, four pages each. **Link Monitor** logs outages and speed changes. **Link Quality** tracks IDLE errors at 1 Gbps.
+Two independent tools, four pages each. **Link Monitor** logs outages and speed changes. **Link Quality** tracks IDLE errors at 1 Gbps.
 
 | Scan · top | Cable Test · upper side | PoE · lower side |
 |:---:|:---:|:---:|
@@ -56,7 +72,7 @@ Emulator captures at 240 × 320. Each pair shows stock TX 2.0.9 on the left and 
 
 ## Stock firmware vs. AAP
 
-**FNIRSI** — TX 2.0.9 and RX 3.0.1. **AAP** — TX 015 and RX 003 with R3 changes by shtaba09.
+**FNIRSI** — TX 2.0.9 and RX 3.0.1. **AAP** — TX 017 and RX 003 with R3 changes by shtaba09.
 
 ### Cable tracing and probe controls
 
@@ -76,6 +92,7 @@ Emulator captures at 240 × 320. Each pair shows stock TX 2.0.9 on the left and 
 | Tool | FNIRSI | AAP |
 |---|---|---|
 | **Cable Test** | Continuity check | Colour-coded T568A/B map. Local and remote pin numbers, shield, median of 11 ADC samples per conductor. |
+| **QC Test XT** | T568B | ← → switches T568A/B. Pin colours follow the selected scheme in QC Test and Cable Test. |
 | **Repeat RX · Wiggle RX** | — | Repeat checks straight-through wiring continuously. Wiggle also checks against the first map. Per-pin counters retain intermittent faults. |
 | **Length** | Pair lengths in metres, yards and inches | Metres by default, centimetres or inches. Median and range per pair over the last five tests. |
 | **Cable Diag** | — | Four readings per set, automatic repeat, min and max. **Pair spread** highlights deviations from the pair median exceeding both 2 m and 10%. |
@@ -92,13 +109,15 @@ Emulator captures at 240 × 320. Each pair shows stock TX 2.0.9 on the left and 
 | **Link Quality** | — | Gigabit IDLE errors. 1, 5 or 15 min chart, clean intervals, burst log and PHY registers. Alert at 1, 5 or 20 errors per poll. |
 | **PoE** | Voltage, pairs, standard and class | Polarity by pin. First and current class, confirmation after eight identical samples, class change history. |
 | **PoE Scope** | — | Startup trace, zoom, A/B cursors for Δt and ΔV. Min, mean and max. Last six dips of 3 V or more with recovery times. |
+| **Display themes** | — | FNIRSI/AAP, AAP Radar and AAP Vector. |
+| **MCU Temp** | — | Die temperature, min/max, ADC readings, reference and sample counter. |
 
 ### TX menu and power
 
-- **Navigation** — twelve tiles on three pages, grouped by jack. A green bar marks the jack as you move the selection. **XT** marks extended factory tools, **AAP** marks new tools.
-- **Display** — one EN/RU setting in Settings and AAP Settings. New bitmap fonts in the menus and stock tools. About includes a QR code for the repository.
+- **Navigation** · 12 entries grouped by jack. The green marker points to the connector. XT marks extended factory tests, AAP marks added tools.
+- **Display** · EN/RU in System → Settings → Language. Theme in System → AAP Settings. Bitmap fonts in menus and tools. About includes the project QR code.
 - **Status LED** — blue for menus and waiting, green for success, red for faults. In Flash the LED follows the on-screen indicator.
-- **Saved on shutdown** — language (EN/RU), T568A/B, NVP, ZERO, Analog frequency, audible alerts and speed threshold.
+- **Saved on shutdown** — theme, language (EN/RU), T568A/B, NVP, ZERO, Analog frequency, audible alerts and speed threshold.
 - **Battery** — ten steps, red at 20% or less. **System Info** shows up to 64 voltage samples, min and max, uptime and PHY ID.
 - **Low battery** — stock TX starts a 30 s countdown after one reading below 3150 mV. AAP requires three consecutive readings. Recovery to 3250 mV or connecting a charger cancels the countdown.
 

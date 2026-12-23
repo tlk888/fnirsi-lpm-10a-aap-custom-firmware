@@ -74,6 +74,10 @@ static void qview(void){
    if(X.minute[j]!=65535)sum+=X.minute[j];
   }
   t(112,61,step==1?"1 MIN / 1S":step==5?"5 MIN / 5S":"15 MIN / 15S",FG);
+  if(X.theme){
+   for(int i=0;i<5;i++)box(18,89+26*i,185,1,BORDER);
+   for(int i=0;i<11;i++)box(19+i*18,89,1,104,BORDER);
+  }
   box(18,193,185,1,BORDER);
   for(int j=0;j<60;j++){
    U v=h[(sec/step+j+1)%60];
@@ -81,13 +85,14 @@ static void qview(void){
    int height=v?2+102*v/peak:2;
    box(19+3*j,193-height,2,height,v?YEL:GREEN);
   }
+  if(X.theme==1)corners(14,85,197,113,ACCENT);
   if(!X.qprev&&!X.qvalid&&!X.qtotal)t(17,130,L("WAIT FOR 1000 MBPS","Жду линк 1000 Мбит/с"),YEL);
   if(!X.qprev&&!sum)t(14,205,"IDLE / 60s      --",GRAY);else row(6,"IDLE / 60s",sum);
   row(7,L("Peak / poll","Пик / опрос"),X.qpeak);
   row(8,L("Session, s","Сеанс, с"),sec);
   return;
  }
- t(109,61,X.qmute?L("[M] Sound OFF","[M] Звук выкл"):L("[M] Sound ON","[M] Звук вкл"),BLUE);
+ tip17(109,61,115,X.qmute?L("[M] Sound OFF","[M] Звук выкл"):L("[M] Sound ON","[M] Звук вкл"),BLUE);
  U ms=X.qvalid,total=X.qtotal;
  if(!X.qprev&&!X.qtotal&&!ms)t(14,85,"IDLE            --",GRAY);else row(1,X.clipped?"IDLE >=":"IDLE",total);
  t(14,109,L("IDLE / min","IDLE / мин"),GRAY);
@@ -99,5 +104,5 @@ static void qview(void){
  row(5,L("Best, s","Рекорд, с"),X.qbest/1000);
  if(S.id!=0x11a||!X.haveRx)t(14,205,"RX ER +         --",GRAY);else row(6,S.rx==65535?"RX ER + SAT":"RX ER +",X.rxDelta-X.qrx);
  row(7,L("Alert / poll","Порог / опрос"),threshold());
- t(14,253,L("Hold [M] Reset quality","Долго [M] Сброс данных"),GRAY);
+ tip17(14,253,211,L("Hold [M] Reset quality","Долго [M] Сброс данных"),GRAY);
 }

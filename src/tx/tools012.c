@@ -35,13 +35,15 @@ typedef struct {
  B fromTools;
  U batStamp,scanStart,scanTime,flashStart,flashLink,cycles;
  H minMV,latestMV,cancelled,toneStep;
- B lows,alt,carrier,pattern,runTone,gotLink,batSeen,smart,reserved,scopeTX; U codePhase;
+ B lows,alt,carrier,pattern,runTone,gotLink,batSeen,smart,reserved,scopeTX; U codePhase; H cpuCount,cpuBusy; B cpuPct;
 } State;
 _Static_assert(sizeof(State)<=204,"RAM");
 #define S (*(volatile State*)0x20002b34)
 #define L(a,b) (S.ru?(b):(a))
+#define EXT __attribute__((section(".radar"),noinline))
 #include "state010.h"
-void image(U x,U y,U w,U h,const H *p){
+static EXT void qc16(void);
+static EXT void draw_original(U x,U y,U w,U h,const H *p){
  if((U)p!=0x803c2f5&&(U)p!=0x804535d){ F(0xde4c)(x,y,w,h,p); return; }
  H save=H16(0x20000190);
  const B *pal=(const B*)p,*stream=pal+192;
@@ -56,6 +58,10 @@ void image(U x,U y,U w,U h,const H *p){
   if(c!=0x31a7){H16(0x20000190)=c; F(0xdeb0)(x+j,y+i);}
  }
  H16(0x20000190)=save;
+}
+void image(U x,U y,U w,U h,const H *p){
+ if((U)p==0x08051ccd){if(mode==8)qc16();return;}
+ draw_original(x,y,w,h,p);
 }
 // The original GUI reads message id at SP+8. Run its dispatcher with an unchanged SP.
 __attribute__((naked)) void gui_entry(void){
@@ -76,6 +82,7 @@ void keys(B *k){
  U b=k[0],ev=k[1];
  if(b==0 && ev==6)goto stock;
  if(busy())goto stock;
+ if(mode==8&&ev==3&&(b==1||b==5)){post(0x7d);acknowledge(ev);return;}
  if(mode==6&&ev==3&&b>=1&&b<=5&&b!=4){post(0xd0+b);acknowledge(ev);return;}
  if(S.screen==SCOPE&&b==4&&ev==6){post(0xd6);acknowledge(ev);return;}
  if(mode==4&&X.kind&&ev==6&&b==4){post(0xd7);acknowledge(ev);return;}
@@ -117,6 +124,29 @@ stock: ((void(*)(B*))0x80687f1)(k);
 #define GREEN 0x87f0
 #define YEL 0xfe60
 #define RED 0xfa49
+#define ACCENT (X.theme==1?0x6e5f:0x36ff)
+#define SURFACE (X.theme==1?0x10c4:0x0083)
+#define SELECTED (X.theme==1?0x1189:0x0188)
+#define FRAME (X.theme==1?0x322a:0x2a0a)
+static inline U ink(U c){
+ if(!X.theme)return c;
+ if(c==BG)return 0;
+ if(c==PANEL)return SURFACE;
+ if(c==BORDER)return FRAME;
+ if(c==GOLD)return SELECTED;
+ if(c==BLUE||c==YEL||c==0xffe0)return ACCENT;
+ if(c==GRAY)return 0xadd9;
+ return c;
+}
+// Native per-pixel paths and solid rectangles share the same palette. Wire RGB565
+// values, red faults, green port markers, white text and the QR code stay exact.
+EXT void pixel16(U x,U y){
+ U c=ink(H16(0x20000190));F(0xe448)(x,y);F(0xea5c)();LCD=c;
+}
+__attribute__((naked)) static void original_fill(U x,U y,U end,U bottom,U c){
+ __asm volatile("push.w {r4-r11,lr}\n ldr r12,=0x08016fcd\n bx r12\n .ltorg");
+}
+EXT void fill16(U x,U y,U end,U bottom,U c){original_fill(x,y,end,bottom,ink((H)c));}
 static void box(int x,int y,int w,int h,U c){
  if(w>0 && h>0 && x>=0 && y>=0 && x+w<=240 && y+h<=320)
   F(0xdfc8)(x,y,x+w-1,y+h-1,c);
@@ -126,8 +156,12 @@ static void panel(int x,int y,int w,int h,U fill,U edge){
  U old=W(0x20000190);F(0x53e0)(b);W(0x20000190)=old;
 }
 #include "font010.h"
+#define HEAD_BG SELECTED
+#define HEAD_Y (X.theme?30:20)
 static void txt(int x,int y,const char *s,U c,U bg){
+ if(y==16){y=HEAD_Y;if(X.theme)bg=HEAD_BG;}
  if(y<0 || y>304 || x<0 || x>232)return;
+ if(S.ru){c=ink(c);bg=ink(bg);}
  if(!S.ru){
   U old=W(0x20000190);W(0x20000190)=c|(bg<<16);
   F(0xe7a8)(x,y,(240-x)&~7,16,16,s);W(0x20000190)=old;return;
@@ -152,19 +186,80 @@ static void txt(int x,int y,const char *s,U c,U bg){
  }
 }
 #define t(x,y,s,c) txt(x,y,s,c,BG)
+#include "status017.h"
+static EXT void voltage(void){
+ if(busy())return;
+ if(X.theme)status17();
+ else if(S.cpuPct){
+  U p=S.cpuPct-1;
+  char load[]={'C','P','U',p>=100?'1':' ',p>=10?'0'+p/10%10:' ','0'+p%10,'%',0};
+  txt(40,4,load,X.theme?ACCENT:GRAY,0);
+ }
+ if(!S.batSeen)return;
+ if(X.theme){
+  U charging=F(0x7bc8)(),n=S.gauge/10;
+  U color=charging?0x47f3:S.gauge<=20?RED:X.theme==1?0x4dff:0x47f3;
+  box(196,4,37,17,FG);box(197,5,35,15,0);box(233,8,3,9,charging?0x47f3:FG);
+  for(U i=0;i<10;i++)box(200+3*i,7,2,11,i<n?color:FRAME);
+ }
+ U n=(S.latestMV+5)/10;
+ char text[]={'0'+n/100,'.','0'+n/10%10,'0'+n%10,'V',0};
+ txt(150,4,text,n<=335?RED:FG,0);
+}
+EXT void battery_ui(void){F(0x58dc)();auto17();voltage();}
+// Two disjoint text bands. Status y=4..19, terminal title y=30..45.
+static EXT void corners(int,int,int,int,U);
+static EXT void scale16(int,int,int,int,int);
+static EXT void header16(int stock){
+ if(!X.theme){F(0x5b94)();return;}
+ box(0,21,240,299,0);
+ if(stock)box(0,53,240,267,SURFACE);
+ box(0,24,240,1,FRAME);
+ if(X.theme==1){
+  box(0,27,240,22,SELECTED);box(0,27,4,22,ACCENT);
+  box(4,48,236,1,0x3391);box(4,48,50,2,ACCENT);
+  for(int j=0;j<3;j++)for(int k=0;k<12;k++)
+   box(205+8*j+(11-k)/3,32+k,4,1,j==2?ACCENT:j==1?0x4519:0x3391);
+  if(S.screen!=MENU){
+   box(3,53,231,1,FRAME);box(3,315,231,1,FRAME);
+   box(3,54,1,261,FRAME);box(233,54,1,261,FRAME);
+  }
+ }else{
+  for(int j=0;j<23;j++){
+   int a=j<5?5-j:j>17?j-17:0;
+   box(5+a,27+j,222-2*a,1,ACCENT);
+   if(j&&j<22)box(6+a,27+j,220-2*a,1,SELECTED);
+  }
+ }
+}
+EXT void stock_header16(void){header16(1);}
 static void head(const char *s){
- // Keep the original status cell (battery), erase the menu shortcut and the old body.
- box(0,0,196,21,0);box(0,21,240,299,0);
+ box(0,0,196,21,0);
+ if(!X.theme)box(0,21,240,299,0);
  U old=W(0x20000190);
- F(0x5b94)();
+ header16(0);
  W(0x20000190)=old;
- txt(S.screen==MENU?48:13,16,s,FG,0);
+ voltage();txt(S.screen==MENU&&!X.theme?48:13,16,s,FG,0);
 }
 static void sheet(const char *s){
- head(s);panel(7,54,220,255,BG,BORDER);
+ head(s);
+ if(!X.theme)panel(7,54,220,255,BG,BORDER);
+}
+#define HINT_BG 0x0906
+static void hint16(int y,const char *s,U bg){
+ if(X.theme==1){
+  bg=HINT_BG;
+  box(12,y-3,211,22,bg);
+ }
+ txt(16,y,s,BLUE,bg);
+}
+static EXT void tip17(int x,int y,int width,const char *s,U color){
+ if(X.theme==1){box(x-2,y-2,width,20,HINT_BG);txt(x,y,s,color,HINT_BG);}
+ else t(x,y,s,color);
 }
 static void foot(const char *s){
- box(15,280,204,1,BORDER);txt(16,287,s,BLUE,BG);
+ if(X.theme!=1)box(15,280,204,1,BORDER);
+ hint16(287,s,BG);
 }
 void stock_frame(void){
  F(0x5b80)();
@@ -218,10 +313,12 @@ static int read_id(void){
 void initial(U state){for(int i=0;i<3&&!read_id();i++){} F(0x145a8)(state);}
 
 #include "ui010.h"
+#include "temp017.h"
 static void info(void){
- if(X.infoPage){battery_graph();return;}
+ if(X.infoPage==2){temp_page();return;}
+ if(X.infoPage==1){battery_graph();return;}
  sheet(L("System Info","Сведения"));
- t(14,61,"LPM-10A TX / 2.0.9-AAP-015",BLUE);
+ t(14,61,"TX 2.0.9-AAP-017     1/3",BLUE);
  t(14,85,"V2.1.0 / N32G45X / M4",FG);
  t(14,109,"PHY ID",GRAY);
  char hex[9];hex[8]=0;
@@ -237,7 +334,7 @@ static void info(void){
  row(7,L("OFF CANCELS","Отмен выкл"),S.cancelled);
  t(14,253,ch&1?L("CHARGING","Идёт зарядка"):ch&16?L("CHARGE FLAG 10","Сигнал заряда 10"):L("ON BATTERY","От батареи"),GREEN);
  num(161,253,pct,FG);t(191,253,"%",GRAY);
- foot(L("[<>] Battery  [M] Update","[<>] АКБ  [M] Обновить"));
+ foot(L("[>] Battery  [<] Temp","[>] АКБ  [<] Темп."));
 }
 static void defaults(void){
  if(!S.nvp){S.nvp=69;S.known=100;}
@@ -262,12 +359,12 @@ U battery_adc(U ch,U ignored){
  }
  return (sum-lo-hi)>>3;
 }
-static void settings(int key){
+static EXT void settings(int key){
  int i=S.select,d=(key==1)-(key==5);
  if(key==2||key==3)i=S.select=(i+(key==3?6:1))%7;
  if(key==4 && (i<2||i==6))d=1;
  if(d){
-  if(i==0)S.ru^=1;
+  if(i==0)X.theme=(X.theme+(d>0?1:2))%3;
   if(i==1)S.t568a^=1;
   if(i==6)S.alt=(S.alt+(d>0?1:5))%6;
   if(i==2)S.nvp=clamp(S.nvp+d,50,99);
@@ -281,12 +378,18 @@ static void settings(int key){
   if(n>=50&&n<=99){S.nvp=n;S.err=1;}
  }
  sheet(L("AAP Settings","Опции AAP"));txt(140,16,L("SAVE","Зап."),GRAY,0);
- static const char *const labels[][2]={{"Language","Язык"},{"Wires","Жилы"},{"NVP %","NVP %"},{"ZERO M","Ноль, м"},{"REF M","Эталон, м"},{"[M] APPLY REF","[M] По эталону"},{"SCAN ANALOG","Поиск аналог"}};
+ static const char *const labels[][2]={{"Theme","Тема"},{"Wires","Жилы"},{"NVP %","NVP %"},{"ZERO M","Ноль, м"},{"REF M","Эталон, м"},{"[M] APPLY REF","[M] По эталону"},{"SCAN ANALOG","Поиск аналог"}};
  for(int j=0;j<7;j++){
   int y=61+j*27;U c=j==i?YEL:FG;
   if(j==i)t(13,y,">",YEL);
-  t(24,y,labels[j][S.ru],c);
-  if(j==0)t(160,y,L("English","Русский"),c);
+  if(X.theme&&j==0&&i==0){
+   box(12,y-3,207,23,ACCENT);
+   txt(21,y,labels[j][S.ru],0,ACCENT);
+   txt(121,y,X.theme==1?"AAP Radar":"AAP Vector",0,ACCENT);
+   continue;
+  }
+  if(j==5)tip17(24,y,130,labels[j][S.ru],c);else t(24,y,labels[j][S.ru],c);
+  if(j==0)t(121,y,X.theme==1?"AAP Radar":X.theme==2?"AAP Vector":"FNIRSI/AAP",c);
   if(j==1)t(160,y,S.t568a?"T568A":"T568B",c);
   if(j==2)num(160,y,S.nvp,c);
   if(j==3)val(160,y,S.zero,1,c);
@@ -298,7 +401,7 @@ static void settings(int key){
  foot(L("[<>] Edit   [Power] Back","[<>] Выбор [Power] Назад"));
 }
 // Called by the original 1 ms task only at the net scheduler interval.
-U tick_mode(void){if(S.screen==GAME&&mode==2&&!X.paused)post(0xcc);return S.live||S.screen==LINK||(S.screen==INFO&&X.retry)?6:mode;}
+U tick_mode(void){return S.live||S.screen==LINK||(S.screen==INFO&&X.retry)?6:mode;}
 void idle_task(void){
  if(mode==5||mode==6||S.screen==LINK||(S.screen==GAME&&!X.paused)||(mode==4&&X.running)||(mode==7&&X.autoDiag))awake();
  else F(0x6ba0)();
@@ -419,8 +522,9 @@ void scan_options(void){
   txt(29,y+5,j==2?"Smart Scan":j?"Analog":"Digital",sel?YEL:FG,b);
   txt(145,y+5,j==2?L("Auto","Авто"):j?analogNames[a]:"454 kHz",sel?YEL:BLUE,b);
  }
- txt(21,286,tone?L("RUN","Акт"):L("STOP","Стоп"),tone?GREEN:GRAY,PANEL);
- txt(74,286,S.scopeTX?L("Hold [M] Back","Долго [M] Назад"):L("Hold [M] Info","Долго [M] Инфо"),BLUE,PANEL);
+ if(X.theme==1)box(14,283,210,22,HINT_BG);
+ txt(21,286,tone?L("RUN","Акт"):L("STOP","Стоп"),tone?GREEN:GRAY,X.theme==1?HINT_BG:PANEL);
+ txt(74,286,S.scopeTX?L("Hold [M] Back","Долго [M] Назад"):L("Hold [M] Info","Долго [M] Инфо"),BLUE,X.theme==1?HINT_BG:PANEL);
  scan_time();
 }
 static void generator(void){
@@ -437,7 +541,7 @@ static void generator(void){
  }else{
   t(28,106,L("MODULATION","Модуляция"),GRAY);t(140,106,analogNames[S.alt%6],BLUE);
   t(28,128,L("RX MODE","Режим RX"),GRAY);t(129,128,S.alt<2?"Analog":"WideScan",FG);
-  t(28,155,L("[<>] FREQUENCY","[<>] Частота"),GREEN);
+  tip17(28,155,178,L("[<>] FREQUENCY","[<>] Частота"),GREEN);
  }
 }
 void scan_frame(void){
@@ -479,8 +583,18 @@ void flash_ui(void){
  t(26,199,L("CYCLES","Циклы"),GRAY);num(152,199,S.cycles,FG);
  t(26,222,L("LINK MS","Линк, мс"),GRAY);
  if(S.gotLink)num(152,222,S.flashLink,BLUE);else t(152,222,"--",GRAY);
- t(22,246,"[<]",BLUE);t(65,246,patterns[X.pattern],YEL);t(180,246,"[>]",BLUE);
- if(X.pattern==4){t(23,266,L("[Up/Dn] PAUSE S","[В/Н] Пауза с"),GRAY);val(150,266,100+X.pause*50,2,FG);}
+ if(X.theme==1){
+  box(19,244,194,19,HINT_BG);txt(22,246,"[<]",BLUE,HINT_BG);
+  txt(65,246,patterns[X.pattern],YEL,HINT_BG);txt(180,246,"[>]",BLUE,HINT_BG);
+ }else{t(22,246,"[<]",BLUE);t(65,246,patterns[X.pattern],YEL);t(180,246,"[>]",BLUE);}
+ if(X.theme==1){
+  box(19,263,194,22,HINT_BG);
+  txt(23,266,X.pattern==4?L("[Up/Dn] PAUSE S","[В/Н] Пауза с"):L("[<>] Pattern","[<>] Ритм"),GRAY,HINT_BG);
+  if(X.pattern==4){
+   char delay[10];F(0x138c)(delay,"%d.%02d",1+X.pause/2,X.pause%2*50);
+   txt(150,266,delay,FG,HINT_BG);
+  }
+ }else if(X.pattern==4){t(23,266,L("[Up/Dn] PAUSE S","[В/Н] Пауза с"),GRAY);val(150,266,100+X.pause*50,2,FG);}
  else t(23,266,L("[<>] Pattern","[<>] Ритм"),GRAY);
 }
 // Old secondary task still handles the physical indicator. LCD belongs to GUI.
@@ -597,9 +711,21 @@ static U led_state(U m,U now){
  }
  return m==11?3:255;
 }
+static U level16(void){U n=X.lines/7;return n>35?35:n;}
 U led_tick(void){
  U now=ticks,m=mode;
+ // Sample the preempted FreeRTOS task. Never change task or timer state.
+ U idle=W(0x200001cc),current=W(0x20000198);
+ if(idle&&current){
+  if(current!=idle)S.cpuBusy++;
+  if(++S.cpuCount>=1000){S.cpuPct=1+(S.cpuBusy+5)/10;S.cpuCount=S.cpuBusy=0;}
+ }
+ if(!(now&15)&&m==2&&S.screen==GAME&&!X.paused&&
+    ((X.step<64&&++X.step>=60-level16())||(X.step>=64&&++X.step>=96))){
+  X.step=64;post(0xcc);
+ }
  if(!(now&31)&&m>=2&&m<=11&&m!=3){
+
   U owner=m==2&&S.screen==LINK?12:m;
   if(owner!=X.ledOwner){X.ledOwner=owner;X.ledHold=0;X.ledLast=255;}
   if(!busy()){
@@ -615,7 +741,7 @@ U led_tick(void){
  }
  return m;
 }
-static void monitor(int redraw){
+static EXT void monitor(int redraw){
  if(X.alert){X.alert=0;if(!(QMODE?X.qmute:X.mute))F(0x8998)(2);}
  U page=X.lp&3;
  if(redraw){
@@ -656,7 +782,7 @@ static const char *pair(U i){return (const char *[]){"1-2","3-6","4-5","7-8"}[i]
 #include "tdr010.h"
 static void diagnostic(void){
  if(X.raw){tdr_page();return;}
- sheet(L("Cable Diag","Кабель"));ports(1);txt(131,16,"TDR / m",GRAY,0);box(99,36,125,1,BORDER);
+ sheet(L("Cable Diag","Кабель"));ports(1);txt(131,16,"TDR / m",GRAY,0);if(!X.theme)box(99,36,125,1,BORDER);
  t(14,62,"NVP",GRAY);num(51,62,S.nvp,FG);
  t(96,62,L("Zero","Ноль"),GRAY);val(150,62,S.zero,1,FG);
  t(14,90,S.details?L("PAIR   MIN     MAX     N","Пара   Мин     Макс    N"):L("PAIR   MED     SPAN    N","Пара   Мед     Разм    N"),BLUE);
@@ -680,7 +806,7 @@ static void diagnostic(void){
  if(S.runs==4)S.ref=valid>=3?median(refs,valid):0;
  box(15,236,204,4,BORDER);
  box(15,236,51*S.runs,4,GREEN);
- t(14,253,S.armed?L("MEASURING","Измеряю"):X.autoDiag?L("Loop [M] Stop","Цикл [M] Стоп"):L("[M] Run [Up] Loop","[M] Тест [ВВЕРХ] Цикл"),FG);
+ tip17(14,253,176,S.armed?L("MEASURING","Измеряю"):X.autoDiag?L("Loop [M] Stop","Цикл [M] Стоп"):L("[M] Run [Up] Loop","[M] Тест [ВВЕРХ] Цикл"),FG);
  num(190,253,S.runs,BLUE);t(198,253,"/4",BLUE);
  foot(L("[<>] View    [Down] TDR","[<>] Вид     [ВНИЗ] TDR"));
 }
@@ -719,13 +845,32 @@ static U stripe(int j){
 #define pins V(0x20000010)
 #define map(i) V(0x20000222+i)
 #include "wire010.h"
+static EXT void qc16(void){
+ // Stock writes only x=201..215, y=79..93+27k. Leave all eight cells untouched.
+ box(8,62,185,225,BG);
+ txt(112,16,S.t568a?"T568A":"T568B",BLUE,0);
+ for(int j=0;j<8;j++){
+  int y=275-27*j;
+  if(X.theme)box(10,y-11,181,23,(j&1)?PANEL:BG);
+  U back=X.theme&&(j&1)?PANEL:BG;
+  char number[2]={'1'+j,0};
+  txt(15,y-8,number,FG,back);
+  int k=S.t568a?((const B[]){2,5,0,3,4,1,6,7})[j]:j;
+  txt(137,y-8,((const char*[]){"W/O ","ORG ","W/G ","BLU ","W/B ","GRN ","W/Br","BRN "})[k],GRAY,back);
+  box(34,y-5,91,11,stripe(j));
+  if(!(j&1))for(int z=0;z<91;z+=14)box(34+z,y-5,7,11,FG);
+  box(175,y,17,1,X.theme==1?0x4d39:BORDER);
+  if(X.theme==1)box(189,y-1,3,3,ACCENT);
+ }
+ hint16(X.theme==1?290:292,L("[<>] A/B    [Power] Back","[<>] A/B   [Power] Назад"),BG);
+}
 static void wires(int status){
  if(X.kind){wiggle();return;}
  U rx=pins&1;
  sheet(L("Cable Test","Распиновка"));
  ports(0);
  txt(101,16,rx?"RX":L("Switch","Порт"),FG,0);txt(154,16,S.t568a?"T568A":"T568B",BLUE,0);
- box(99,36,125,1,BORDER);
+ if(!X.theme)box(99,36,125,1,BORDER);
  t(14,61,L("Pin            End   ADC","Жила           Кон   АЦП"),GRAY);
  for(int j=0;j<9;j++){
   int y=80+j*20;
@@ -743,7 +888,7 @@ static void wires(int status){
  const char *msg=status<0?L("TESTING...","Измеряю..."):status==0?L("[<>] Switch / RX","[<>] Порт / RX"):
   status==2?L("NO CONNECTION","Нет соединения"):status==3?L("CHECK MAP","Проверь жилы"):
   rx?L("MAP COMPLETE","Карта готова"):L("LOWEST PATH / PORT","Мин. сигнал / порт");
- t(14,260,msg,status>1?YEL:BLUE);
+ if(!status)tip17(14,260,211,msg,BLUE);else t(14,260,msg,status>1?YEL:BLUE);
  foot(L("[M] Test    [Up/Dn] Mode","[M] Тест    [В/Н] Режим"));
 }
 static int read_cable(void){
@@ -856,7 +1001,7 @@ static void scope(int key){
   num(85,227,S.markAt,YEL);val(137,227,S.lastHigh/100,1,FG);
   t(173,227,">",GRAY);val(187,227,S.lastLow/100,1,YEL);
  }else t(85,227,"--",GRAY);
- t(14,257,L("[M] A/B   [Up/Dn] Zoom","[M] A/B  [В/Н] Масштаб"),BLUE);
+ tip17(14,257,211,L("[M] A/B   [Up/Dn] Zoom","[M] A/B  [В/Н] Масштаб"),BLUE);
  foot(L("[<>] Move  Hold [M] Page","[<>] Сдвиг долго [M] Стр"));
 }
 
@@ -865,7 +1010,7 @@ static void clean(void){
 }
 static U back(void){
  if(S.screen==MENU){S.screen=0;return 2;}
- if(S.screen==SET||S.screen==INFO){X.retry=0;S.screen=MENU;menu();return 255;}
+ if(S.screen==SET||S.screen==INFO){if(S.screen==INFO&&X.infoPage==2)T17.run=0;X.retry=0;S.screen=MENU;menu();return 255;}
  if(S.screen==DIAG){
   X.autoDiag=0;if(S.armed==2)return 255;
   S.armed=0;S.screen=0;event(6);net=0;F(0x69b4)(2);return 255;
@@ -894,8 +1039,14 @@ static int match(const char *p,const char *q){
  while(*p==' ')p++;
  return !*p;
 }
-void localize(U x,U y,U w,U h,U size,const char *s){
- if(size==16&&x<=16&&y>=20&&y<=22&&mode>=4&&mode<=11)y=16;
+EXT void localize(U x,U y,U w,U h,U size,const char *s){
+ if(size==16&&x<=16&&y>=20&&y<=22&&mode>=4&&mode<=11){
+  y=HEAD_Y;
+  if(X.theme&&s){
+   static const B tools[]={1,0,3,4,2,8,6,13};
+   txt(13,16,titles[tools[mode-4]][S.ru],FG,HEAD_BG);return;
+  }
+ }
  if(s&&size==16&&match(s,"POE"))s="PoE";
  if(s&&size==16&&match(s,"SETTING"))s="Settings";
  if(s&&size==16&&!S.ru){
@@ -912,6 +1063,7 @@ void localize(U x,U y,U w,U h,U size,const char *s){
   if(match(s,"M Test  UP/DN Back"))s=L("[M] Test [Up/Dn] Back","[M] Тест [В/Н] Назад");
   else if(match(s,"M Test  UP/DN Details"))s=L("[M] Test [Up/Dn] Data","[M] Тест [В/Н] Данные");
   else if(match(s,"UP/DN Back"))s=L("[Up/Dn] Back","[В/Н] Назад");
+  if(*s=='['&&X.theme==1){hint16(284,s,BG);return;}
   if(*s=='['&&S.ru){txt(x,y,s,H16(0x20000190),H16(0x20000192));return;}
  }
  if(mode==7&&s&&size==16&&y==239&&x==17&&match(s,"Metres")){
@@ -931,7 +1083,7 @@ void localize(U x,U y,U w,U h,U size,const char *s){
   }
   static const char *const dict[][2]={
    {"Cable Test","Распиновка"},{"SCAN","Поиск"},{"FLASH","Порт"},{"Length","Длина"},
-   {"QC Test","Контроль"},{"SPEED","Линк"},{"SETTING","Опции"},{"Settings","Опции"},
+   {"QC Test","Обжим"},{"SPEED","Линк"},{"SETTING","Опции"},{"Settings","Опции"},
    {"Language","Язык"},{"Volume","Звук"},{"Auto Off","Автооткл"},{"Light","Яркость"},{"About","Инфо"},
    {"Test Start","[M] Старт"},{"Test Retry","[M] Повтор"},{"Then long press 'Right'","Удержать [ВПРАВО]"},{"Testing","Замер"},{"Out of range.","Вне диапазона"},
    {"Awaiting PoE","Ожидание PoE"},{"Standard Type","Тип питания"},{"Span Type","Пары"},{"Span","Пары"},
@@ -1007,11 +1159,12 @@ U handle(U m,U *payload){
  if(m==0xcb||m==0xcc){
   if(mode==2){
    if(m==0xcb&&!S.screen){S.screen=GAME;play(-1);}
-   else if(m==0xcc&&S.screen==GAME&&!X.paused)play(6);
+   else if(m==0xcc&&S.screen==GAME&&!X.paused&&X.step>=64)play(6);
   }
   return 255;
  }
  if(mode==5&&m>=0xc1&&m<=0xc5){scan_change(m-0xc0);return 255;}
+ if(m==0x7d){if(mode==8){S.t568a^=1;qc16();}return 255;}
  if(m==0x7b){flash_ui();return 255;}
  if(m==0xde){if(S.screen==INFO&&mode==2&&!X.infoPage)info();return 255;}
  if(m==0xdf){if(S.screen==LINK)X.qreset=1;return 255;}
@@ -1023,7 +1176,10 @@ U handle(U m,U *payload){
   if(mode==7&&S.screen==DIAG&&X.autoDiag&&S.armed==1&&ticks-S.stamp>2500)S.armed=0;
   if(mode==7&&S.screen==DIAG&&X.autoDiag&&!S.armed&&ticks-X.nextDiag>=500&&net!=1)launch_diag();
   if(S.screen==SCOPE&&X.sp&&mode==10)poe_page();
-  if(S.screen==INFO&&X.infoPage&&mode==2)battery_graph();
+  if(S.screen==INFO&&mode==2){
+   if(X.infoPage==1)battery_graph();
+   if(X.infoPage==2&&T17.run&&ticks-T17.at>=1000){temp_poll();temp_page();}
+  }
   return 4;
  }
  if(m>=0xd1&&m<=0xd5){
@@ -1067,6 +1223,7 @@ U handle(U m,U *payload){
   U b=m-0xe0,i=S.choice;
   if(i>=12)i=S.choice=0;
   if(b!=4){
+   if(X.theme==1){S.choice=(i+(b==1?4:b==5?8:b==2?1:11))%12;paint(i);return 255;}
    U pos=i;
    if(b==1)pos=(i+((i&1)?3:1))%12;
    if(b==5)pos=(i+((i&1)?11:9))%12;
@@ -1114,7 +1271,16 @@ U handle(U m,U *payload){
  switch(S.screen){
  case GAME:play(k);break;
  case SET:settings(k);break;
- case INFO:if((k<0||k==4)&&(!S.id||S.id==~0u)){X.retry=3;event(8);}if(k==1||k==5)X.infoPage^=1;info();break;
+ case INFO:
+  if(k==1||k==5){
+   if(X.infoPage==2)T17.run=0;
+   X.infoPage=(X.infoPage+(k==1?1:2))%3;
+   if(X.infoPage==2)temp_reset();
+  }else if(X.infoPage==2&&k==4){
+   if(T17.run)T17.run=0;
+   else{temp_reset();T17.run=1;temp_poll();}
+  }else if(!X.infoPage&&(k<0||k==4)&&(!S.id||S.id==~0u)){X.retry=3;event(8);}
+  info();break;
  case LINK:
   if(k==1||k==5)X.lp=(X.lp&4)|((X.lp+(k==1?1:3))&3);
   if(k==4){

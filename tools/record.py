@@ -14,7 +14,7 @@ assert report['images']==GOLD
 report['host']={'os':platform.system(),'machine':platform.machine(),'python':platform.python_version(),'zig':'0.13.0'}
 report['packages']={k:importlib.metadata.version(k) for k in ['capstone','unicorn','keystone-engine','pillow']}
 report['tx_groups']={}
-tx='tx/2.0.9-aap-015/'
+tx='tx/2.0.9-aap-017/'
 assert hashlib.sha256((work/tx/'candidate.dat').read_bytes()).hexdigest()==GOLD['tx']
 assert hashlib.sha256((work/'rx003/test.dat').read_bytes()).hexdigest()==GOLD['rx']
 for key in ['tests','checks_basic','checks_measurements','checks_menus']+['pro'+str(i) for i in range(6)]+['xt'+str(i) for i in range(9)]+['font'+str(i) for i in range(4)]:
@@ -38,7 +38,14 @@ for i in range(12):
     tiles[name]=group['cases'][name]['hash']
     assert f'open{i:02}' in get(tx+'xt'+str(3+i//4)+'.json')['cases']
 report['home_menu']={'corner_px':12,'side_outline_px':2,'rgb_sha256':tiles}
-report['audit']=get(tx+'audit15.json')
+report['audit']=get(tx+'audit17.json')
+assert 'PASS:' in (work/tx/'temp017.log').read_text('utf8')
+assert '81 save/load' in (work/tx/'controls016.log').read_text('utf8')
+assert '10 battery states' in (work/tx/'status016.log').read_text('utf8')
+assert all((work/tx/name).read_text('utf8').count('PASS lcd_')==12 for name in ('walk016_1_1.log','walk016_2_0.log'))
+assert all('theme OK' in (work/tx/f'themes016_{t}_{r}.log').read_text('utf8') for t in range(3) for r in range(2))
+report['tx017']={'status':'emulated','themes':3,'languages':2,'lcd_routes':24,'settings_cases':81,'temperature':get(tx+'temp017.json')}
+assert report['tx017']['temperature']['sha256']==GOLD['tx']
 report['sound']=get(tx+'sound.json')
 assert len(report['sound']['events'])==25 and report['sound']['sha256']==GOLD['tx']
 assert 'ok' in (work/tx/'smart012.log').read_text('utf8')

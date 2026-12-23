@@ -25,7 +25,7 @@ static void read_phy(int raised){
  }
 }
 static void word(int j,const char *label,const char *v,U col){
- t(14,61+24*j,label,GRAY);t(X.lp?131:145,61+24*j,v,col);
+ if(*label=='[')tip17(14,61+24*j,116,label,GRAY);else t(14,61+24*j,label,GRAY);t(X.lp?131:145,61+24*j,v,col);
 }
 static const char *onoff(U v){return v?L("Yes","Да"):L("No","Нет");}
 static const char *caps(U v){return ((const char*[]){"--","HD","FD","HD+FD"})[v&3];}
@@ -54,7 +54,7 @@ static void link_page(void){
   row(4,L("Downtime, ms","Простой, мс"),down);
   word(5,L("Target Mbps","Цель Мбит/с"),X.target==2?"1000":X.target?"100":"AUTO",below()?YEL:GREEN);
   word(6,L("Alert","Сигнал"),onoff(!X.mute),FG);
-  t(14,236,L("[Up/Dn] Target  [M] Sound","[В/Н] Цель [M] Звук"),BLUE);
+  tip17(14,236,211,L("[Up/Dn] Target  [M] Sound","[В/Н] Цель [M] Звук"),BLUE);
  }else{
   if(!S.linked||S.live!=2||S.id!=0x11a){t(14,100,L("No valid PHY link","Нет данных PHY"),YEL);return;}
   if(p==6){

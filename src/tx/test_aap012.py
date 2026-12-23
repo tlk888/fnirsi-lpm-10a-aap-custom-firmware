@@ -171,9 +171,11 @@ def flash(a,c,w,g,call,d,p,dr):
     for k in (5,6,7):
         w(0x20000140,k);w(0x2000015c,90,2);call('idle_task')
         require((g(0x2000015c,2)==0)==(k!=7),'autooff')
+def russian_pref(a,c,w,g,call,d,p,dr):
+ w(MEM+74,1)
 def demos():
     show('smart',flash)
-    for name,pref in [('en_',[]),('ru_',nav(4)+[4,0,0])]:
+    for name,pref in [('en_',[]),('ru_',[russian_pref])]:
         for i,k,ops in [(0,'info',[start,4]),(1,'link',[link]),(2,'diag',[4,diag]),(3,'scope',[scope,3]),(4,'settings',[]),(5,'rx',[wire()])]:
             show(name+k,*pref,*nav(i),*ops)
     show('power',*nav(1),link,close)
@@ -221,8 +223,8 @@ def mcheck(a,c,w,g,call,d,p,dr):
 def small():
  show('saving',saving)
  show('battery',battery)
- show('ru_home',*nav(4),4,0,0)
- show('ru_main',*nav(4),4,0,mcheck)
+ show('ru_home',russian_pref,*nav(4),0,0)
+ show('ru_main',russian_pref,*nav(4),0,mcheck)
  show('t568a',*nav(4),2,1,0,0,*nav(5),wire(0))
  show('min_max',*nav(2),4,diag,1)
  show('scope_empty',*nav(3))

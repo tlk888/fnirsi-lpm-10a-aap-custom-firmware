@@ -35,6 +35,6 @@ static void wiggle(void){
   v=X.base[j];if(v&&v<=9)num(184,y,v,FG);else t(184,y,v==11?"SC":v==10?"?":"X",GRAY);
  }
  t(14,242,L("ALL","Все"),GRAY);num(46,242,X.tests,FG);t(113,242,L("FAIL","Сбой"),GRAY);num(159,242,X.failed,X.failed?RED:FG);
- t(14,260,X.running?L("[M] Pause Hold [M] Reset","[M] Пауза долго [M] Сброс"):L("[M] Run   Hold [M] Reset","[M] Пуск долго [M] Сброс"),FG);
+ tip17(14,260,211,X.running?L("[M] Pause Hold [M] Reset","[M] Пауза долго [M] Сброс"):L("[M] Run   Hold [M] Reset","[M] Пуск долго [M] Сброс"),FG);
  foot(X.mute?L("[Up/Dn] Mode   [<>] Mute","[В/Н] Режим [<>] Без зв."):L("[Up/Dn] Mode  [<>] Sound","[В/Н] Режим [<>] Звук"));
 }

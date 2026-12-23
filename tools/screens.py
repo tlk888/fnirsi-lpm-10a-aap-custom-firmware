@@ -5,11 +5,11 @@ repo=Path(__file__).resolve().parents[1]
 folder=Path(sys.argv[1]).resolve()
 os.environ['AAP_INPUTS']=str(Path(sys.argv[2]).resolve())
 os.environ['AAP_ZIG']=os.environ.get('AAP_ZIG') or str(Path(__import__('ziglang').__file__).parent/('zig.exe' if os.name=='nt' else 'zig'))
-sys.path.insert(0,str(folder/'tx'))
+sys.path.insert(0,str(folder/'tx' if (folder/'tx').is_dir() else folder))
 del sys.argv[1:]
 from test_aap012 import *
 assert data==(OUT/'candidate.dat').read_bytes()
-assert digest(data)=='b8336c7983b941ce8e20cc04839e8558dcf649aaef3322e427bfa73f38966ff7'
+assert digest(data)=='203573b24e27d892aa61ab001c4040fcc46b84e1fc3571b58db9d28a0946dcb9'
 def native():
  from probe_poe_002 import Sequence
  for k in ['speed','poe','about']:
@@ -106,6 +106,15 @@ def comparison():
 native()
 new_screens = comparison() + ['repeatA.png', 'tile06.png']
 
+extras={'radar_menu':'theme1_0_home','vector_menu':'theme2_0_home','classic_menu':'theme0_0_home',
+        'radar_qc':'theme1_0_qc','vector_qc':'theme2_0_qcA','classic_qc':'theme0_0_qc',
+        'radar_theme':'theme1_0_theme','radar_system':'theme1_0_back','radar_link':'theme1_0_link',
+        'mcu_temp':'sensor_en','mcu_ready':'ready17','mcu_stop':'timeout17',
+        'radar_ru':'theme1_1_home','vector_ru':'theme2_1_home','radar_qc_ru':'theme1_1_qc',
+        'radar_scan_ru':'lcd_1_1_00m','vector_scan':'lcd_2_0_00m'}
+for key,source in extras.items():
+ shutil.copyfile(OUT/(source+'.png'),OUT/(key+'.png'))
+ new_screens.append(key+'.png')
 screens_dir = repo/'docs/screens'
 for target in sorted(set(screens_dir.glob('*.png')) | {screens_dir / name for name in new_screens}):
  # Keep the existing manual illustration keys stable across the split.

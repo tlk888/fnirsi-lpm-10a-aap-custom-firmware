@@ -26,11 +26,13 @@ def call(u,addr,arg=0):
     assert u.reg_read(UC_ARM_REG_SP)==0x20010840
     return u.reg_read(UC_ARM_REG_R0)
 
-code,symbols,ro=tx.compile_c()
+code,symbols,ro,extra=tx.compile_c()
+assert tx.RADAR+len(extra)<=tx.LIMIT
 assert tx.CODE+len(code)<=tx.STOP and tx.DATA+len(ro)<=tx.END
 a=cpu()
 a.mem_write(tx.BASE+tx.CODE,code)
 a.mem_write(tx.BASE+tx.DATA,ro)
+a.mem_write(tx.BASE+tx.RADAR,extra)
 a.mem_write(tx.BASE+0x11b30,b'\x70\x47')  # stub the stock output-off routine
 a.mem_write(0x20000140,b'\x05')
 a.mem_write(0x200000d4,b'\x01\x01')

@@ -35,6 +35,6 @@ static void tdr_page(void){
  }
  if(ok>=3){t(14,207,L("MAX-MIN M","Размах м"),GRAY);val(144,207,tmp[ok-1]-tmp[0],2,YEL);}
  t(14,232,L("DELTA VS PAIR MEDIAN","Разн. с медианой пар"),GRAY);
- t(14,255,X.autoDiag?L("Loop [M] Stop","Цикл [M] Стоп"):L("[M] Run   [Up] Loop","[M] Тест [ВВЕРХ] Цикл"),GREEN);
+ tip17(14,255,211,X.autoDiag?L("Loop [M] Stop","Цикл [M] Стоп"):L("[M] Run   [Up] Loop","[M] Тест [ВВЕРХ] Цикл"),GREEN);
  foot(L("[Down] View [Power] Back","[ВНИЗ] Вид [Power] Назад"));
 }

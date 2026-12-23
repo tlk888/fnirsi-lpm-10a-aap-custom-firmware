@@ -99,6 +99,8 @@ def render(data, language, scene=None, *, battery=None, custom_about=False):
     cpu.mem_map(APP, (len(data)-4096+4095) & ~4095, u.UC_PROT_READ | u.UC_PROT_EXEC)
     cpu.mem_write(APP, data[4096:])
     cpu.mem_map(RAM, 0x20000, u.UC_PROT_READ | u.UC_PROT_WRITE)
+    # No peripheral clock in baseline scenarios. Hardware tests supply an ADC model.
+    if not getattr(scene,'hw',{}).get('adc17'):cpu.mem_map(0x40021000,4096)
     cpu.reg_write(UC_ARM_REG_SP, struct.unpack_from("<I", data, 4096)[0])
     lcd = LCD()
     strings = []

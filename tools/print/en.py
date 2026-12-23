@@ -1,6 +1,6 @@
 """Build the EN print set with ReportLab. Run on Windows with local font files."""
 lang='en'
-pages=20
+pages=22
 from pathlib import Path
 from reportlab.pdfgen import canvas
 from reportlab.lib.units import mm
@@ -22,7 +22,7 @@ def start(name,w,h,title):
  X=w;H=h;file=out/name;files.append(file)
  c=canvas.Canvas(str(file),pagesize=(w*mm,h*mm),pageCompression=1,invariant=1)
  c.setTitle(title+'  |  LPM-10A  ·  AAP');c.setAuthor('LPM-10A  /  AAP');c.setCreator('AAP · Field guides')
- c.setSubject('AAP | LPM-10A | TX 015 + RX 003')
+ c.setSubject('AAP | LPM-10A | TX 017 + RX 003')
  c.setViewerPreference('PrintScaling','None')
 def b(x,y,w,h,col=N,r=0):
  c.setFillColor(HexColor(col));c.roundRect(x*mm,(H-y-h)*mm,w*mm,h*mm,r*mm,stroke=0,fill=1)
@@ -81,7 +81,7 @@ def page(category,name,lead):
  line(16,20,194,20)
  t(15.6,25,name,25,'B',N,179)
  para(16,38,lead,178,11.6,5.25,G,limit=49)
- line(16,280,194,280);t(16,284,'TX  2.0.9-aap-015      /      RX  3.0.1-aap-003',9,'S',G)
+ line(16,280,194,280);t(16,284,'TX  2.0.9-aap-017      /      RX  3.0.1-aap-003',9,'S',G)
  t(194,283.2,f'{pn:02d}   /   {pages}',10,'B',T,a='r')
 def note(y,head,s,warning=False,end=273):
  bg,fg=(Y,O) if warning else (P,T)
@@ -173,7 +173,7 @@ def minirow(i,x,y,title,desc,desc2):
 def colorrow(i,x,y,ww,hh):
  if i%2==0:b(x,y,ww,hh,L,.5)
 
-start('01_LPM-10A_AAP_015_003_EN.pdf',210,297,'TX 015 and RX 003 field guide')
+start('01_LPM-10A_AAP_017_003_EN.pdf',210,297,'TX 017 and RX 003 field guide')
 page('','Field guide','')
 b(0,0,210,62,N)
 b(16,12,6,6,A,1);b(17.7,13.7,2.6,2.6,N)
@@ -186,7 +186,7 @@ c.drawImage(str(shots.parent/'artwork/LPM-10A-kit.png'),14*mm,53*mm,182*mm,182*m
 b(54.7,120,33.9,51,N)
 screen('tile00',54.77,122.4,33.8,False)
 b(0,244,210,53,N)
-for mid,u,v in [(79,'TRANSMITTER   /   TX','2.0.9-aap-015'),(144,'RECEIVER   /   RX','3.0.1-aap-003')]:
+for mid,u,v in [(79,'TRANSMITTER   /   TX','2.0.9-aap-017'),(144,'RECEIVER   /   RX','3.0.1-aap-003')]:
  b(mid-5,244,10,1.3,A)
  t(mid,251,u,10,'B',C,a='c');t(mid,258,v,18,'B',W,a='c')
 line(16,273,194,273,'#365262')
@@ -195,7 +195,7 @@ t(194,280,'Custom firmware',9.7,'S',W,a='r')
 
 page('Overview   /   Contents','What AAP adds','AAP builds on stock TX 2.0.9 and RX 3.0.1. Select a row to jump to the corresponding section.')
 rows=[
-('TX menu','Stock tool tiles','12 tiles across three pages. A green bar identifies the jack before you open a tool.','03'),
+('TX menu','Stock tool tiles','Three themes, 12 tools and a green jack marker. See pages 21–22 for the status bar and temperature.','03'),
 ('Tracing','Basic tracing','Smart Scan with one code, six Analog frequencies and Isolate for tracing in bundles.','04–05'),
 ('RX controls','Scan, light and NCV keys','Volume, individual tones, WideScan, live audio in Direct and eight menu items.','06–07'),
 ('Wire map','Continuity test','T568A/B maps and repeated tests. Wiggle RX records intermittent contacts.','08–09'),
@@ -206,7 +206,8 @@ rows=[
 ('Checks','By symptom','Steps to take when a signal or reading is missing.','20')]
 table(55,['Task','Stock firmware','AAP firmware','Page'],[35,40,84,19],rows,[20,20,20,20,20,20,20,20,14],10.1,4.52)
 for i,r in enumerate(rows):link(64+i*20,20 if i<8 else 14,int(r[3][:2]))
-note(245,'Reading the examples','The screenshots come from the TX 015 emulator. The examples use simulated readings.')
+note(245,'TX 017 emulator examples','Readings are simulated. Open the theme selector and the MCU temperature guide on pages 21–22.')
+link(245,28,21)
 page('TX   /   Navigation','Main menu and jacks','Use the arrows to select a tile. Press [M] to open the tool and [Power] to return to the tile. While Scan is transmitting, the first press of [Power] stops the signal.')
 trio(['tile00','tile05','tile10'],['1   /   Trace and test','2   /   Length and power','3   /   Link and system'])
 for k,idx in enumerate([4,10,12]):link(54,77,idx,17+61*k,54)
@@ -301,7 +302,7 @@ trio(['open01','wiggle','open02'],['Single test','Wiggle RX  •  pin 3','QC Tes
 step(16,136,1,'Repeat RX • look for a recurring fault','Press [M] to start. The tester compares each map with a straight-through pinout. A crossover cable will show consistent differences.',178,24)
 step(16,161,2,'Wiggle RX • move the connector','Check one end at a time. Leave RX connected. The tester also compares the map with the first reading, including shield S. Press [M] to pause. Hold [M] to clear results.',178,24)
 step(16,186,3,'Read the result','The middle screen shows three cycles (ALL) and one failure (FAIL). Pin 3 recovered. END matches FIRST, while ERR retains one deviation. A brief break between samples may go undetected.',178,26)
-block(16,214,'QC Test • check wire order','Compare the wires with T568B, matching the connector orientation in the drawing. After crimping again, repeat the wire map test with RX.',178,27)
+block(16,214,'QC Test XT • check wire order','Use ← → to switch between T568A and T568B. Match pin 1 to the drawing. Check all eight conductors, then verify the wire map with RX.',178,27)
 note(246,'Audible alerts','In repeat modes, ← → toggle alerts shared by Cable Test and Link Monitor. Key volume in Settings is a separate control.')
 page('TX   /   Length','Length of each pair','Open Length for a quick measurement. Plug the cable into the lower side jack. Use the second page to compare repeated tests.')
 trio(['unit_M1','unit_CM2','unit_IN1'],['M  •  metres','CM  •  history in cm','IN  •  inches'])
@@ -394,12 +395,12 @@ note(233,'Keep a record','Write down readings before reconnecting. Power returni
 page('TX   /   System','Language and calibration','Select System on menu page 3. Use ↑ ↓ to select a row and press [M]. Press [Power] to return to the row and again to return to the System tile.')
 trio(['open11','en_stock_about','en_settings'],['Three System sections','Settings → About','AAP Settings'])
 table(135,['Section','How to use it'],[44,134],[
-('System Info','Press [M] to refresh. Use ← → to open the battery chart. See page 19 for details.'),
-('Settings','Select English or Russian in Language. In About, check for 2.0.9-aap-015. The QR code opens the project on GitHub.'),
-('AAP Settings','LANGUAGE sets the system language. WIRES chooses T568A/B. SCAN ANALOG sets frequency. Use ↑ ↓ to select a row and ← → to change its value.')],[15,16,19],10.3)
+('System Info','← → switches between PHY data, battery history and MCU temperature. See pages 19 and 22.'),
+('Settings','Select English or Russian in Language. In About, check for 2.0.9-aap-017. The QR code opens the project on GitHub.'),
+('AAP Settings','Theme selects FNIRSI/AAP, AAP Radar or AAP Vector. Wires selects T568A/B. Scan Analog sets frequency. Use ↑ ↓ to select and ← → to adjust.')],[15,16,19],10.3)
 block(16,199,'Calibrate Cable Diag with a known length','Complete a 4/4 series. In AAP Settings enter the known length in REF M and the adapter length in ZERO M (0–2 m). Select APPLY REF and press [M]. For a reading of 20 m, a reference of 22 m and ZERO 0, NVP changes from 69 to 76%. Measure again. The calculation requires three valid pairs.',178,35)
-note(240,'What survives normal shutdown','TX saves language, wire colour scheme, NVP, ZERO, Analog frequency, audible alerts and speed target. Logs, charts and the Flash pattern last for the current session. See page 7 for RX settings.')
-page('TX   /   System Info','TX power and shutdown','Open System → System Info. Press [M] to refresh the readings, including PHY ID. Use ← → to switch between the overview and Battery.')
+note(240,'What survives normal shutdown','TX saves language, theme, wire colour scheme, NVP, ZERO, Analog frequency, audible alerts and speed target. Logs, charts and the Flash pattern last for the current session. See page 7 for RX settings.')
+page('TX   /   System Info','TX power and shutdown','Open System → System Info. Press [M] to refresh PHY ID. Press → for Battery and → again for MCU Temp (page 22).')
 trio(['phy_retry','battery9','battery007'],['PHY details','Voltage history','Shutdown cancelled'],54,46)
 table(133,['Row','Meaning'],[49,129],[
 ('PHY ID / UPTIME S','Network chip identifier and uptime in seconds. A dash means the value is currently unavailable.'),
@@ -407,7 +408,7 @@ table(133,['Row','Meaning'],[49,129],[
 ('BATTERY MV / MIN MV','Current and lowest session voltage in mV. In the right example, the minimum was 3000 mV and the voltage recovered to 3820 mV.'),
 ('OFF CANCELS','Number of times the tester cancelled an active countdown. A single low reading before a countdown does not count.')],[15,11,16,15],10.4)
 t(16,202,'Battery gauge',11,'B',N)
-para(55,202,'Ten voltage steps. The gauge is red at 20% or less, white above 20% and green while charging.',139,10.45,4.9,limit=214)
+para(55,202,'Ten segments. Red at 20% or less. Green while charging. Normal colour follows the theme.',139,10.45,4.9,limit=214)
 for i,(s,v) in enumerate([('3 readings in a row','below 3150 mV'),('30 seconds','until shutdown'),('Cancel','3250 mV or charging')]):
  x=16+i*62;b(x,216,54,21,Y if i==1 else P,1.4);t(x+27,219,s,11.8,'B',O if i==1 else T,a='c');t(x+27,228,v,10,'S',K,a='c')
  if i!=2:arr(x+55,226,6)
@@ -423,23 +424,44 @@ rows=[
 ('Dash instead of length','Repeat the series in Cable Diag. Check the valid reading count N and inspect the adapter.','11'),
 ('Link Quality chart blank','Check speed on page 3/4. The chart needs samples at 1000 Mbps. Target Mbps in Link Monitor sets an alert threshold.','15'),
 ('PoE chart blank','Wait for Standard. For a fresh capture, connect the cable after opening PoE Scope.','17'),
-('Test the key sounds','Enable Volume in System → Settings. Return to System and tap an arrow. TX 015 also clicks on the main tiles. Press [M] in Link Monitor to toggle alerts.','18'),
+('Test the key sounds','Enable Volume in System → Settings. Return to System and tap an arrow. TX 017 also clicks on the main tiles. Press [M] in Link Monitor to toggle alerts.','18'),
 ('Dash instead of PHY ID','Press [M] in System Info. If the chip is still unavailable, open Speed and try again in System Info.','19')]
 hh=[17,17,21,21,17,17,19,16,21,16]
 table(54,['Symptom','What to check','Page'],[50,111,17],rows,hh,10.05,4.52)
 for i,r in enumerate(rows):link(63+sum(hh[:i]),hh[i],int(r[2]))
 note(251,'Limits','Readings depend on the line and hardware revision. Emulation cannot confirm bootloader compatibility. Never use NCV alone to establish that a circuit is safe to touch.',True)
-assert pn==20
+page('TX   /   AAP Settings','Choose a display theme','Open System → AAP Settings → Theme. Press ← or → to preview each layout. Use Power to return to the menu. A normal shutdown saves your selection.')
+trio(['classic_menu','radar_menu','vector_menu'],['FNIRSI/AAP','AAP Radar','AAP Vector'])
+table(133,['Theme','Navigation and indicators'],[40,138],[
+('FNIRSI/AAP','Four tiles per page. Use the arrows to select a tool. CPU load appears as text next to the sound icon.'),
+('AAP Radar','↑ ↓ selects a tool. ← → skips four positions. The large icon, counter and highlighted row show the selection.'),
+('AAP Vector','Use the arrow keys on the tile grid. Cyan marks the selected tool. The green bar points to the jack on the case.'),
+],[18,18,18],10.4)
+block(16,202,'Status bar in Radar and Vector','Speaker, CPU load over one second, MCU temperature in °C, Scan jack marker, battery voltage and ten charge segments. The top marker lights when Scan is selected. Open Settings → Language to change the interface language.',178,34)
+note(240,'QC Test XT','Open QC Test and press ← or → to change the pinout. The active T568A or T568B scheme appears in the title and also applies to Cable Test. See page 9.')
+link(240,33,9)
+page('TX   /   System Info','MCU temperature','In System Info press ← once to open MCU Temp 3/3. The status bar rounds the die temperature to whole degrees. This page shows tenths of a degree.')
+trio(['mcu_ready','mcu_temp','mcu_stop'],['Before the first sample','Live measurement','Channel timeout'])
+table(133,['Control or field','What it does'],[44,134],[
+('[M] Start / Stop','Start a series or freeze the last result. Starting again clears the minimum, maximum and count. The series stops after 900 readings.'),
+('MIN / MAX','Lowest and highest readings since Start. Allow time for the chip to warm up after power-on.'),
+('IN16 / IN18','Raw sensor and reference codes. VSENSE is the estimated sensor voltage in mV.'),
+('V30 CAL / NOM','CAL uses the stored calibration value. NOM uses the typical value. MCU ID identifies the chip and revision.'),
+('TIMEOUT / RANGE','The conversion timed out or a reading fell outside the expected range. Press Power to exit. Retry with cables disconnected.'),
+],[19,16,16,17,19],10.2)
+note(236,'How to read the result','The sensor is inside the MCU. Workload, the display and charging can affect it. Use the trend to compare operating conditions. The decimal place shows display resolution. Absolute accuracy has not been established.')
+
+assert pn==22
 c.save()
 pn='front'
 start('02_Case_90x160mm.pdf',90,160,'Pocket card • 90 × 160 mm')
-head('Transmitter','TX 015','1')
+head('Transmitter','TX 017','1')
 rich(4,15,'Arrow keys select.   |M| open.   |Power| back.',6.9,82)
 t(4,19.3,'The green edge marker points to the jack for the selected tool.',6.55,'S',G,82)
 cards=[
 ('Scan  •  trace','|↑ ↓| mode   |M| run / pause','Smart Scan → RX Digital'),
 ('Cable Test  •  wire map','|← →| RX / Switch   |M| test','|↑ ↓| Repeat RX / Wiggle RX'),
-('QC Test  •  crimp','Check wire order against','the T568B diagram.'),
+('QC Test  •  crimp','|← →| T568A / T568B','Check pins 1–8.'),
 ('Flash  •  identify port','|← →| blink pattern','Custom   |↑ ↓| pause 1–9 s'),
 ('Length  •  pair length','|← →| M / CM / IN   |M| test','|↑ ↓| last five readings'),
 ('Cable Diag  •  pairs','|M| run four   |↑| loop','|← →| view   |↓| pair spread'),
@@ -455,7 +477,7 @@ for j,(name,tail) in enumerate([('1   Trace and test','Scan on top • Cable and
  for k in range(4):minirow(j*4+k,3.8+42.55*(k%2),y+7.7+11.7*(k//2),*cards[j*4+k])
  line(4,y+18.1,86,y+18.1,D,.16);line(44.7,y+7.3,44.7,y+29.7,D,.16)
 strip(120.5,'Inside System','Power returns to the previous level')
-for i,(k,v) in enumerate([('System Info','|M| refresh PHY ID   |← →| battery history'),('Settings','Volume for sound. About for TX version.'),('AAP Settings','Language, T568A/B, NVP, ZERO and Analog Hz.')]):
+for i,(k,v) in enumerate([('System Info','|← →| PHY, battery, MCU temperature'),('Settings','Language, volume, About.'),('AAP Settings','Theme, T568A/B, NVP, ZERO, Analog Hz.')]):
  y=128.1+i*7.1;ico(12+i,4,y,5.5);t(11,y+1.4,k,6.6,'B',N,18)
  rich(29,y+1.5,v,6.5,57)
 t(4,151.6,'Hold Power to shut down normally and save settings.',6.43,'S',T,82)
@@ -508,9 +530,9 @@ t(4,152.1,'A silent NCV reading does not rule out live voltage.',6.4,'B',O,82)
 c.save()
 
 pn='tx'
-start('03_TX_47x118mm.pdf',47,118,'TX 015 transmitter • 12 tiles and System • 47 × 118 mm')
+start('03_TX_47x118mm.pdf',47,118,'TX 017 transmitter • 12 tiles and System • 47 × 118 mm')
 b(1.6,1.55,43.8,5.25,N,.85)
-t(2.85,3.04,'TX 015',5.9,'B',C)
+t(2.85,3.04,'TX 017',5.9,'B',C)
 t(44.25,3.1,'Arrows select   M open   Power back',4.72,'S',W,34,'r')
 def txrow(i,yy,name,subtitle,*rows):
  h=6.44+2.35*(len(rows)-1)
@@ -526,7 +548,7 @@ def txrow(i,yy,name,subtitle,*rows):
 y=7.15
 y=txrow(0,y,'Scan','Trace • top','|↑ ↓| mode   |M| run   Hold |M| info','Smart Scan → RX Digital. Analog |← →| Hz')
 y=txrow(1,y,'Cable Test','Map • upper','|← →| RX / Switch    |↑ ↓| Repeat / Wiggle RX','|M| run / pause   Hold |M| reset loop')
-y=txrow(2,y,'QC Test','Crimp • upper','Check wire order against T568B.')
+y=txrow(2,y,'QC Test','Crimp • upper','|← →| T568A / T568B • pins 1–8')
 y=txrow(3,y,'Flash','Port • lower','|← →| pattern   Custom |↑ ↓| pause 1–9 s')
 y=txrow(4,y,'Length','Length • lower','|← →| M/CM/IN   |M| test   |↑ ↓| last five')
 y=txrow(5,y,'Cable Diag','Pairs • lower','|M| run four   |↑| loop   |↓| pair spread')
@@ -541,9 +563,9 @@ b(1.6,y,43.8,3.85,T,.6)
 t(2.8,y+.95,'Inside System',5.1,'B',W)
 t(44.25,y+.95,'No cable',4.85,'S',W,24,'r')
 y+=4.2
-y=txrow(12,y,'System Info','Battery and PHY','|M| refresh   |← →| battery chart')
-y=txrow(13,y,'Settings','Device','Volume for sound. About for TX version.')
-y=txrow(14,y,'AAP Settings','Language and NVP','|← →| language, T568A/B, ZERO, Analog')
+y=txrow(12,y,'System Info','PHY and MCU','|← →| PHY, battery, MCU temp')
+y=txrow(13,y,'Settings','Device','Language, volume and version.')
+y=txrow(14,y,'AAP Settings','Theme and NVP','|← →| theme, T568A/B, ZERO, Hz')
 print('TX end',y);assert y<=117
 c.save()
 pn='rx'
@@ -601,7 +623,7 @@ for i,(k,v) in enumerate([
 c.save()
 
 audit=[]
-for path_pdf,(w,h,num) in zip(files,[(210,297,20),(90,160,2),(47,118,1),(120,20,1)]):
+for path_pdf,(w,h,num) in zip(files,[(210,297,22),(90,160,2),(47,118,1),(120,20,1)]):
  rd=PdfReader(path_pdf)
  assert len(rd.pages)==num
  for i,p in enumerate(rd.pages):

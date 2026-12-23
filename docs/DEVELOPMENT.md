@@ -39,7 +39,7 @@ python -B dev.py pair --test --export
 python -B dev.py pair --experimental --test
 ```
 
-Every invocation creates a separate `.build/<UTC>/` tree. Use the final report path printed after a successful run. Inspect `tx/2.0.9-aap-015/` for screens, logs, symbols, tests and `audit15.json`. Inspect `rx003/` for layout, results and extra tests. The pair target also builds RX 002 as a test fixture and adds `paired.json` and `bench.json`. Errors leave the failed run available for investigation.
+Every invocation creates a separate `.build/<UTC>/` tree. Use the final report path printed after a successful run. Inspect `tx/2.0.9-aap-017/` for screens, logs, symbols, tests and `audit17.json`. Inspect `rx003/` for layout, results and extra tests. The pair target also builds RX 002 as a test fixture and adds `paired.json` and `bench.json`. Errors leave the failed run available for investigation.
 
 Reference mode checks the expected digest before testing and again after the suite. Only `--test --export` produces verified reference copies under `dist/tx` and `dist/rx` inside that run. Other build files are intermediate images. Keep the build directory out of version control. Use only verified exports when preparing release packages. A digest identifies bytes, not a signature or a guarantee of safe installation.
 
@@ -60,6 +60,6 @@ python -B tools/print/ru.py
 python -B tools/check.py
 ```
 
-The optional tools use the documentation requirements. `tools/icons.py` verifies the generated header. Use `--write` only to intentionally replace it after editing `src/tx/icons010.py`. The print scripts need locally installed Windows Segoe UI and Arial Narrow families. They overwrite the corresponding language set. The QC Test icon comes from the original application at runtime. The other fourteen icons are procedural AAP artwork.
+The optional tools use the documentation requirements. `tools/icons.py` verifies the generated header. Use `--write` only to intentionally replace it after editing `src/tx/icons010.py`. The print scripts need locally installed Windows Segoe UI and Arial Narrow families. They overwrite the corresponding language set. The QC Test icon is drawn by sprite() in home010.h. The other fourteen icons are procedural AAP artwork.
 
 Run `python -B tools/package.py` after validation to prepare a source ZIP and bilingual PDF ZIP under `dist/`. The maintainer packages TX and RX separately for [Releases](RELEASE.md). Use `python -B tools/check.py` and `python -B dev.py core` for a local review on either forge. The optional GitHub workflow runs only public checks.
