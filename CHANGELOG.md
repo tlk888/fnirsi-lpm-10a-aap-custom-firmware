@@ -10,7 +10,7 @@
 ## English
 
 - **TX 017** adds FNIRSI/AAP, AAP Radar and AAP Vector under System → AAP Settings → Theme. Radar and Vector show CPU load, MCU temperature and battery voltage. System Info gains page 3 for sensor readings. QC Test XT switches T568A/B with ← →. Language moves to Settings. RX 003 stays unchanged. Both field guides now have 22 pages.
-- **Checks** · 184 TX scenarios and captures, 24 themed tool routes, 81 settings cases and 1,600 paired signal phases in emulation. The owner observed the temperature channel on a test build, including a return to room temperature after cooldown. The final TX 017 image has been checked in emulation.
+- **Checks** · 184 TX scenarios and captures, 24 themed tool routes, 81 settings cases and 1,600 paired signal phases in emulation. The owner confirmed TX 017 on the project kit after earlier temperature checks on a test build, including a return to room temperature after cooldown.
 
 - **TX 015** splits Link Monitor and Link Quality into two four-page tools. Adds 1/5/15 min IDLE charts, a burst log and adjustable alerts. Updates the status LED, English and Russian bitmap fonts, page headers and the GitHub link in About. RX 003 is unchanged.
 
@@ -26,12 +26,12 @@
 
 **TX-011-01 · Fixed in TX 012.** The owner reported silent keys after leaving Settings in TX 011. The emulator reproduced the missing call and verified 25 button events on TX 012. The test tracks requests to the factory buzzer routine. It does not record physical audio.
 
-**Hardware coverage.** The maintainer reports successful operation of TX 012 and RX 003 on the project kit. The owner confirmed key sounds on TX 013. TX 014 has passed emulator checks and awaits device testing. USB recovery has not been verified. [Download the TX and RX ZIPs](https://github.com/tlk888/fnirsi-lpm-10a-aap-custom-firmware/releases/tag/tx014-rx003).
+**Hardware coverage.** The owner confirmed TX 012, key sounds on TX 013, TX 015, TX 017 and RX 003 on the project kit. USB recovery has not been verified. [Download the TX and RX ZIPs](https://github.com/tlk888/fnirsi-lpm-10a-aap-custom-firmware/releases/tag/tx017-rx003).
 
 ## Русский
 
 - **TX 017** добавляет выбор FNIRSI/AAP, AAP Radar и AAP Vector в System → AAP Settings → Theme. В Radar и Vector видны загрузка CPU, температура МК и напряжение батареи. В System Info добавлена третья страница с датчиком. В QC Test XT стрелки ← → переключают T568A/B. Язык выбирается в Settings. RX 003 без изменений. Оба руководства расширены до 22 страниц.
-- **Проверки** · 184 сценария и кадра TX, 24 маршрута по утилитам, 81 проверка настроек и 1600 фаз сигнала в эмуляторе. Владелец проверил датчик на тестовой сборке. После остывания показания приблизились к комнатной температуре. Итоговый образ TX 017 проверен в эмуляторе.
+- **Проверки** · 184 сценария и кадра TX, 24 маршрута по утилитам, 81 проверка настроек и 1600 фаз сигнала в эмуляторе. Владелец подтвердил работу TX 017 на своём приборе; ранее датчик температуры МК проверен на тестовой сборке, включая возврат к комнатной температуре после остывания.
 
 - **TX 015** разделяет Link Monitor и Link Quality на две утилиты по четыре страницы. Добавлены графики IDLE за 1/5/15 мин, журнал всплесков и выбор порога. Обновлены индикация под экраном, шрифты EN/RU и заголовки страниц. В About добавлена ссылка на GitHub. RX 003 без изменений.
 
@@ -47,4 +47,4 @@
 
 **TX-011-01 · Исправлено в TX 012.** На TX 011 владелец обнаружил пропуск звука после выхода из Settings. В эмуляторе воспроизвели пропущенный вызов и проверили 25 событий на TX 012. Тест регистрирует обращения к штатной функции звука. Реальную громкость он не измеряет.
 
-**Проверка на приборе.** Автор проекта подтвердил работу TX 012 и RX 003 на своём комплекте. Владелец подтвердил работу звука на TX 013. TX 014 прошла проверку в эмуляторе и ждёт проверки на приборе. Восстановление по USB не подтверждено. [Скачать архивы TX и RX](https://github.com/tlk888/fnirsi-lpm-10a-aap-custom-firmware/releases/tag/tx014-rx003).
+**Проверка на приборе.** Владелец подтвердил работу TX 012, звука на TX 013, TX 015, TX 017 и RX 003 на своём комплекте. Восстановление по USB не подтверждено. [Скачать архивы TX и RX](https://github.com/tlk888/fnirsi-lpm-10a-aap-custom-firmware/releases/tag/tx017-rx003).
