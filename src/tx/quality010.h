@@ -34,6 +34,7 @@ static void quality(U now,int ok,U inc){
   if(!X.inBurst){
    U pos=X.bursts%9;
    ERRORS.at[pos]=sec;ERRORS.sum[pos]=0;X.bursts++;X.inBurst=1;
+   if(X.bursts==1)bot_ev(BOT_LINK_FAULT,0);
   }
   volatile U *v=&ERRORS.sum[(X.bursts-1)%9];*v=sat(*v,inc);
   X.qerr=now;X.qclean=0;

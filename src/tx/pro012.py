@@ -8,7 +8,7 @@ class Dip(ct.Structure):
 class Errors(ct.Structure):
  _fields_=[('bins',ct.c_uint16*60),('at',ct.c_uint32*9),('sum',ct.c_uint32*9)]
 class LinkStore(ct.Union):
- _fields_=[('log',Event*16),('errors',Errors)]
+ _fields_=[('log',Event*16),('errors',Errors),('grid',ct.c_uint32*14)]
 fields=[]
 for st in (HERE/'state010.h').read_text('utf8').split('typedef struct {')[-1].split('} Extra;')[0].strip().split(';'):
  if not st.strip():continue

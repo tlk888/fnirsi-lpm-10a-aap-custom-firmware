@@ -9,7 +9,7 @@ sys.path.insert(0,str(folder/'tx' if (folder/'tx').is_dir() else folder))
 del sys.argv[1:]
 from test_aap012 import *
 assert data==(OUT/'candidate.dat').read_bytes()
-assert digest(data)=='203573b24e27d892aa61ab001c4040fcc46b84e1fc3571b58db9d28a0946dcb9'
+assert digest(data)=='03be7c19c5064c9206ed66f1c366c133b1ccd7041261f8243a39f568f4b86669'
 def native():
  from probe_poe_002 import Sequence
  for k in ['speed','poe','about']:
@@ -111,7 +111,12 @@ extras={'radar_menu':'theme1_0_home','vector_menu':'theme2_0_home','classic_menu
         'radar_theme':'theme1_0_theme','radar_system':'theme1_0_back','radar_link':'theme1_0_link',
         'mcu_temp':'sensor_en','mcu_ready':'ready17','mcu_stop':'timeout17',
         'radar_ru':'theme1_1_home','vector_ru':'theme2_1_home','radar_qc_ru':'theme1_1_qc',
-        'radar_scan_ru':'lcd_1_1_00m','vector_scan':'lcd_2_0_00m'}
+        'radar_scan_ru':'lcd_1_1_00m','vector_scan':'lcd_2_0_00m',
+        'bot_main':'bot18_main_en','bot_rank5':'bot18_rank5_vector','bot_radar_ru':'bot18_radar_ru',
+        'bot_stats':'bot18_stats_en','bot_stats_ru':'bot18_stats_ru',
+        'bot_badges':'bot18_badges_en','bot_badges_ru':'bot18_badges_ru',
+        'bot_charging':'bot18_charging','bot_system_radar':'bot18_system_radar',
+        'bot_settings_ru':'bot18_settings_ru'}
 for key,source in extras.items():
  shutil.copyfile(OUT/(source+'.png'),OUT/(key+'.png'))
  new_screens.append(key+'.png')

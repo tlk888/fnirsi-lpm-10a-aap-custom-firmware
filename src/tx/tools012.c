@@ -67,7 +67,7 @@ void image(U x,U y,U w,U h,const H *p){
 __attribute__((naked)) void gui_entry(void){
  __asm volatile("push {r4,lr}\n ldrb r0,[sp,#16]\n ldr r1,[sp,#20]\n bl handle\n strb r0,[sp,#16]\n pop {r4,lr}\n ldr r3,=0x8068ecd\n bx r3\n .ltorg");
 }
-enum { MENU=1,INFO,LINK,DIAG,SCOPE,SET,WIRES,GAME };
+enum { MENU=1,INFO,LINK,DIAG,SCOPE,SET,WIRES,GAME,BOT };
 void new_cable(U m){
  S.lock=0;S.epoch=(S.epoch+1)&63;X.running=X.kind=X.autoDiag=0;
  F(0x69b4)(m);
@@ -95,9 +95,11 @@ void keys(B *k){
  if(mode==5 && b==4 && ev==6){post(0xc4);acknowledge(ev);return;}
  if(mode==2&&!S.screen&&b>=1&&b<=5){
   if(ev==6&&b==4){post(0xcb);acknowledge(ev);return;}
+  if(ev==6&&b==3){post(0xcd);acknowledge(ev);return;}
   if(ev==3){post(0xe0+b);acknowledge(ev);}
   return;
  }
+ if(S.screen==BOT&&b==4&&ev==6){post(0xce);acknowledge(ev);return;}
  if(S.screen==LINK&&b==4&&ev==6){post(0xdf);acknowledge(ev);return;}
  if(mode==10&&!S.screen&&ev==6&&b==4){post(0x7a);acknowledge(ev);return;}
  if(mode==4&&ev==3){
@@ -277,6 +279,10 @@ static void ports(U lower){
  F(0x5104)(1,lower);
  W(0x20000190)=saved;
 }
+static EXT void bot_ev(U kind,U extra);
+static EXT void bot_mini(int x,int y,U bg);
+static EXT void bot_micro(int x,int y);
+static EXT U bot_level(U xp);
 #include "home010.h"
 // The display filter is independent of the shutdown guard.
 U gauge(void){
@@ -313,12 +319,13 @@ static int read_id(void){
 void initial(U state){for(int i=0;i<3&&!read_id();i++){} F(0x145a8)(state);}
 
 #include "ui010.h"
+#include "bot018.h"
 #include "temp017.h"
 static void info(void){
  if(X.infoPage==2){temp_page();return;}
  if(X.infoPage==1){battery_graph();return;}
  sheet(L("System Info","Сведения"));
- t(14,61,"TX 2.0.9-AAP-017     1/3",BLUE);
+ t(14,61,"TX 2.0.9-AAP-018     1/3",BLUE);
  t(14,85,"V2.1.0 / N32G45X / M4",FG);
  t(14,109,"PHY ID",GRAY);
  char hex[9];hex[8]=0;
@@ -361,12 +368,13 @@ U battery_adc(U ch,U ignored){
 }
 static EXT void settings(int key){
  int i=S.select,d=(key==1)-(key==5);
- if(key==2||key==3)i=S.select=(i+(key==3?6:1))%7;
- if(key==4 && (i<2||i==6))d=1;
+ if(key==2||key==3)i=S.select=(i+(key==3?7:1))%8;
+ if(key==4 && (i<2||i>=6))d=1;
  if(d){
   if(i==0)X.theme=(X.theme+(d>0?1:2))%3;
   if(i==1)S.t568a^=1;
   if(i==6)S.alt=(S.alt+(d>0?1:5))%6;
+  if(i==7)X.botOff^=1;
   if(i==2)S.nvp=clamp(S.nvp+d,50,99);
   if(i==3)S.zero=clamp(S.zero+d,0,20);
   if(i==4)S.known=clamp(S.known+d*(S.known>=100&&d>0?10:S.known>100&&d<0?10:1),1,1500);
@@ -378,12 +386,12 @@ static EXT void settings(int key){
   if(n>=50&&n<=99){S.nvp=n;S.err=1;}
  }
  sheet(L("AAP Settings","Опции AAP"));txt(140,16,L("SAVE","Зап."),GRAY,0);
- static const char *const labels[][2]={{"Theme","Тема"},{"Wires","Жилы"},{"NVP %","NVP %"},{"ZERO M","Ноль, м"},{"REF M","Эталон, м"},{"[M] APPLY REF","[M] По эталону"},{"SCAN ANALOG","Поиск аналог"}};
- for(int j=0;j<7;j++){
-  int y=61+j*27;U c=j==i?YEL:FG;
+ static const char *const labels[][2]={{"Theme","Тема"},{"Wires","Жилы"},{"NVP %","NVP %"},{"ZERO M","Ноль, м"},{"REF M","Эталон, м"},{"[M] APPLY REF","[M] По эталону"},{"SCAN ANALOG","Поиск аналог"},{"Field Bot","Напарник"}};
+ for(int j=0;j<8;j++){
+  int y=58+j*24;U c=j==i?YEL:FG;
   if(j==i)t(13,y,">",YEL);
   if(X.theme&&j==0&&i==0){
-   box(12,y-3,207,23,ACCENT);
+   box(12,y-2,207,21,ACCENT);
    txt(21,y,labels[j][S.ru],0,ACCENT);
    txt(121,y,X.theme==1?"AAP Radar":"AAP Vector",0,ACCENT);
    continue;
@@ -396,6 +404,7 @@ static EXT void settings(int key){
   if(j==4)val(160,y,S.known,1,c);
   if(j==5){if(S.ref)val(160,y,S.ref,2,c);else t(160,y,"--",GRAY);}
   if(j==6)t(160,y,analogNames[S.alt%6],c);
+  if(j==7)t(160,y,X.botOff?L("OFF","Выкл"):L("ON","Вкл"),X.botOff?GRAY:GREEN);
  }
  t(15,253,S.err==2?L("CHECK REF OR RUN DIAG","Проверь эталон и тест"):S.err?L("NVP UPDATED","NVP обновлён"):L("SAVE ON POWER OFF","Запись при выкл."),S.err==2?RED:GREEN);
  foot(L("[<>] Edit   [Power] Back","[<>] Выбор [Power] Назад"));
@@ -512,8 +521,16 @@ static void scan_time(void){
 void scan_options(void){
  if(mode!=5||busy())return;
  if(!cadence)cadence=1;
- if(tone&&!S.runTone){S.runTone=1;S.scanStart=ticks;}
- if(!tone&&S.runTone){S.runTone=0;S.scanTime+=ticks-S.scanStart;}
+ if(tone&&!S.runTone){S.runTone=1;S.scanStart=ticks;X.botScan=0;}
+ if(!tone&&S.runTone){
+  U dur=ticks-S.scanStart;
+  S.runTone=0;S.scanTime+=dur;
+  if(dur>=10000u&&!X.botScan)bot_ev(BOT_SCAN,0);
+ }
+ if(tone&&S.runTone){
+  U step=(ticks-S.scanStart)/30000u;
+  if(step>X.botScan){X.botScan=step>255?255:step;bot_ev(BOT_SCAN,0);}
+ }
  U a=S.alt%6;
  box(14,195,210,111,PANEL);
  for(int j=0;j<3;j++){
@@ -549,7 +566,7 @@ void scan_frame(void){
  F(0xb380)();scan_time();
 }
 void scan_entry(void){
- S.scopeTX=S.smart=S.runTone=0;S.scanTime=0;
+ S.scopeTX=S.smart=S.runTone=0;S.scanTime=0;X.botScan=0;
  if(cadence!=2)cadence=1;
  scan_options();
 }
@@ -609,7 +626,7 @@ static void flash(U now){
   if(age>=rest){F(0x145a8)(0);S.phase=1;S.flashTime=S.flashStart=now;}
   return;
  }
- if(S.phase==1&&up){S.phase=2;S.flashTime=now;S.gotLink=1;S.flashLink=now-S.flashStart;return;}
+ if(S.phase==1&&up){if(!S.gotLink)bot_ev(BOT_FLASH,0);S.phase=2;S.flashTime=now;S.gotLink=1;S.flashLink=now-S.flashStart;return;}
  if(S.phase==2&&!up){S.phase=1;S.flashTime=S.flashStart=now;return;}
  if((S.phase==1&&age>=1000u*S.limit)||(S.phase==2&&age>=(X.pattern==3?3500:X.pattern==1||X.pattern==2?1000:1500))){
   if(S.phase==1&&S.limit<16)S.limit*=2;
@@ -659,6 +676,7 @@ U net_tick(void){
    if(!S.first||S.nego<X.shortest)X.shortest=S.nego;
    if(S.nego>X.longest)X.longest=S.nego;
    S.first=1;S.linked=1;
+   if(!X.botLink||(speed==1000&&X.botLink<2)){X.botLink=speed==1000?2:1;bot_ev(BOT_LINK,speed);}
   }
   if(raised||S.speed!=speed){
    if(S.speed&&S.speed!=speed)S.change++;
@@ -667,7 +685,7 @@ U net_tick(void){
   }
   S.speed=speed;
   if(S.id==0x11a)read_phy(raised);
- }else if(S.linked){S.drops++;S.edge=now;S.linked=0;if(!QMODE){link_event(now,0,0);X.alert=1;}}
+ }else if(S.linked){S.drops++;S.edge=now;S.linked=0;if(S.drops==1)bot_ev(BOT_LINK_FAULT,0);if(!QMODE){link_event(now,0,0);X.alert=1;}}
  if(QMODE){quality(now,up&&S.id==0x11a&&S.speed==1000&&X.gig!=65535,X.gig&255);}
  post(0x79);return 0;
 }
@@ -812,7 +830,12 @@ static void diagnostic(void){
 }
 void commit(U m,U p,U z){
  if(mode!=7)return;
- if(S.screen!=DIAG){((void(*)(U,U,U))old_commit)(m,p,z);return;}
+ if(S.screen!=DIAG){
+  U sum=0,cnt=0;
+  for(int j=0;j<4;j++){U r=H16(0x20002a4c+j*2);if(r&&r!=65535){sum+=r;cnt++;}}
+  if(cnt)bot_ev(BOT_DIAG,((sum/cnt+50u)/100u)&0x7fffu);
+  ((void(*)(U,U,U))old_commit)(m,p,z);return;
+ }
  if(S.armed&&S.runs<4){
   U n=S.runs;
   for(int j=0;j<4;j++)S.series[n][j]=H16(0x20002a4c+j*2);
@@ -940,7 +963,8 @@ void cable(void){
  int st=read_cable();
  F(0x10128)();
  if(st&&mode==4&&!busy()){
-  done=1;if(X.kind)record_test();wires(st);X.ledResult=st==1?2:1;
+  done=1;if(X.kind)record_test();else if(st==1||st==3)bot_ev(st==1?BOT_CABLE_OK:BOT_CABLE_FAULT,0);
+  wires(st);X.ledResult=st==1?2:1;
  }
  testing=0;
 }
@@ -1010,6 +1034,7 @@ static void clean(void){
 }
 static U back(void){
  if(S.screen==MENU){S.screen=0;return 2;}
+ if(S.screen==BOT){X.botConfirm=0;if(X.botPage&0x80u){S.screen=0;return 2;}S.screen=MENU;menu();return 255;}
  if(S.screen==SET||S.screen==INFO){if(S.screen==INFO&&X.infoPage==2)T17.run=0;X.retry=0;S.screen=MENU;menu();return 255;}
  if(S.screen==DIAG){
   X.autoDiag=0;if(S.armed==2)return 255;
@@ -1163,6 +1188,11 @@ U handle(U m,U *payload){
   }
   return 255;
  }
+ if(m==0xcd){
+  if(mode==2&&!S.screen){S.screen=BOT;X.botPage=0x80;X.botConfirm=0;bot_page();}
+  return 255;
+ }
+ if(m==0xce){bot_hold_m();return 255;}
  if(mode==5&&m>=0xc1&&m<=0xc5){scan_change(m-0xc0);return 255;}
  if(m==0x7d){if(mode==8){S.t568a^=1;qc16();}return 255;}
  if(m==0x7b){flash_ui();return 255;}
@@ -1172,10 +1202,13 @@ U handle(U m,U *payload){
  if(mode!=4)S.lock=0;
  if(mode!=4)X.running=0;
  if(m==4){
+  if(mode==8){if(V(0x20000220)==3){if(!X.botQc){X.botQc=1;bot_ev(BOT_QC,0);}}else X.botQc=0;}
+  else X.botQc=0;
   if(mode==4&&X.running&&!testing&&ticks-X.repeatAt>=250){awake();cable();}
   if(mode==7&&S.screen==DIAG&&X.autoDiag&&S.armed==1&&ticks-S.stamp>2500)S.armed=0;
   if(mode==7&&S.screen==DIAG&&X.autoDiag&&!S.armed&&ticks-X.nextDiag>=500&&net!=1)launch_diag();
   if(S.screen==SCOPE&&X.sp&&mode==10)poe_page();
+  if(S.screen==BOT&&mode==2)bot_tick();
   if(S.screen==INFO&&mode==2){
    if(X.infoPage==1)battery_graph();
    if(X.infoPage==2&&T17.run&&ticks-T17.at>=1000){temp_poll();temp_page();}
@@ -1247,7 +1280,7 @@ U handle(U m,U *payload){
   }
   if(i==11){S.screen=MENU;menu();return 255;}
   if(i==5){S.screen=DIAG;X.raw=X.autoDiag=0;S.runs=S.details=S.armed=0;F(0xa194)(7);diagnostic();return 255;}
-  X.lp=i==10?4:0;X.scale=0;X.events=X.scroll=X.alert=0;S.start=ticks;S.first=S.linked=S.speed=S.drops=S.down=S.ups=S.rx=S.idle=S.change=0;
+  X.lp=i==10?4:0;X.scale=0;X.events=X.scroll=X.alert=X.botLink=0;S.start=ticks;S.first=S.linked=S.speed=S.drops=S.down=S.ups=S.rx=S.idle=S.change=0;
   S.live=4;S.screen=LINK;event(8);monitor(1);return 255;
  }
  if(!S.screen)return m;
@@ -1261,14 +1294,16 @@ U handle(U m,U *payload){
  if(k==0)return back();
  if(S.screen==MENU){
   if(k==2||k==3){
-   U old=X.system;X.system=(old+(k==3?2:1))%3;
+   U old=X.system;X.system=(old+(k==3?3:1))%4;
    sysitem(old);sysitem(X.system);return 255;
   }
   if(k!=4)return 255;
   if(X.system==1){S.screen=0;S.fromTools=1;V(0x20000143)=0;V(0x20000141)=11;F(0x73c0)();return 255;}
+  if(X.system==3){S.screen=BOT;X.botPage=0;X.botConfirm=0;bot_page();return 255;}
   S.screen=X.system?SET:INFO;X.infoPage=S.err=S.select=0;k=-1;
  }
  switch(S.screen){
+ case BOT:bot_key(k);break;
  case GAME:play(k);break;
  case SET:settings(k);break;
  case INFO:

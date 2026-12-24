@@ -1,6 +1,6 @@
 """Build the EN print set with ReportLab. Run on Windows with local font files."""
 lang='en'
-pages=22
+pages=23
 from pathlib import Path
 from reportlab.pdfgen import canvas
 from reportlab.lib.units import mm
@@ -22,7 +22,7 @@ def start(name,w,h,title):
  X=w;H=h;file=out/name;files.append(file)
  c=canvas.Canvas(str(file),pagesize=(w*mm,h*mm),pageCompression=1,invariant=1)
  c.setTitle(title+'  |  LPM-10A  ·  AAP');c.setAuthor('LPM-10A  /  AAP');c.setCreator('AAP · Field guides')
- c.setSubject('AAP | LPM-10A | TX 017 + RX 003')
+ c.setSubject('AAP | LPM-10A | TX 018 + RX 003')
  c.setViewerPreference('PrintScaling','None')
 def b(x,y,w,h,col=N,r=0):
  c.setFillColor(HexColor(col));c.roundRect(x*mm,(H-y-h)*mm,w*mm,h*mm,r*mm,stroke=0,fill=1)
@@ -81,7 +81,7 @@ def page(category,name,lead):
  line(16,20,194,20)
  t(15.6,25,name,25,'B',N,179)
  para(16,38,lead,178,11.6,5.25,G,limit=49)
- line(16,280,194,280);t(16,284,'TX  2.0.9-aap-017      /      RX  3.0.1-aap-003',9,'S',G)
+ line(16,280,194,280);t(16,284,'TX  2.0.9-aap-018      /      RX  3.0.1-aap-003',9,'S',G)
  t(194,283.2,f'{pn:02d}   /   {pages}',10,'B',T,a='r')
 def note(y,head,s,warning=False,end=273):
  bg,fg=(Y,O) if warning else (P,T)
@@ -129,12 +129,15 @@ def ico(i,x,y,s):
   path([(x+s*dx,y+s*dy) for dx,dy in [(0.23,.31),(.77,.31),(.6,.55),(.6,.82),(.4,.82),(.4,.55)]],C,0,True)
   for ox in [-1,0,1]:line(x+s*(.5+.14*ox),y+s*.24,x+s*(.5+.2*ox),y+s*.12,C,s*.04)
   return
- if i<12:
+ if i==16:
+  name='open11'
+  u,v,span=42,251,42
+ elif i<12:
   name='tile%02d'%(4*(i//4)+(1 if i%4==0 else 0))
   u,v,span=61+(i%2)*118,106+(i%4//2)*137,72
  else:
   name='system_back' if i==12 else 'open11'
-  u,v,span=43,89+76*(i-12),54
+  u,v,span=43,80+57*(i-12),50
  c.saveState()
  p=c.beginPath();p.roundRect(x*mm,(H-y-s)*mm,s*mm,s*mm,s*mm*.16);c.clipPath(p,stroke=0,fill=0)
  sc=s/span
@@ -173,7 +176,7 @@ def minirow(i,x,y,title,desc,desc2):
 def colorrow(i,x,y,ww,hh):
  if i%2==0:b(x,y,ww,hh,L,.5)
 
-start('01_LPM-10A_AAP_017_003_EN.pdf',210,297,'TX 017 and RX 003 field guide')
+start('01_LPM-10A_AAP_018_003_EN.pdf',210,297,'TX 018 and RX 003 field guide')
 page('','Field guide','')
 b(0,0,210,62,N)
 b(16,12,6,6,A,1);b(17.7,13.7,2.6,2.6,N)
@@ -186,7 +189,7 @@ c.drawImage(str(shots.parent/'artwork/LPM-10A-kit.png'),14*mm,53*mm,182*mm,182*m
 b(54.7,120,33.9,51,N)
 screen('tile00',54.77,122.4,33.8,False)
 b(0,244,210,53,N)
-for mid,u,v in [(79,'TRANSMITTER   /   TX','2.0.9-aap-017'),(144,'RECEIVER   /   RX','3.0.1-aap-003')]:
+for mid,u,v in [(79,'TRANSMITTER   /   TX','2.0.9-aap-018'),(144,'RECEIVER   /   RX','3.0.1-aap-003')]:
  b(mid-5,244,10,1.3,A)
  t(mid,251,u,10,'B',C,a='c');t(mid,258,v,18,'B',W,a='c')
 line(16,273,194,273,'#365262')
@@ -195,7 +198,7 @@ t(194,280,'Custom firmware',9.7,'S',W,a='r')
 
 page('Overview   /   Contents','What AAP adds','AAP builds on stock TX 2.0.9 and RX 3.0.1. Select a row to jump to the corresponding section.')
 rows=[
-('TX menu','Stock tool tiles','Three themes, 12 tools and a green jack marker. See pages 21–22 for the status bar and temperature.','03'),
+('TX menu','Stock tool tiles','Three themes, 12 tools, green jack marker and Field Bot. See pages 21–23 for themes, temp and bot.','03'),
 ('Tracing','Basic tracing','Smart Scan with one code, six Analog frequencies and Isolate for tracing in bundles.','04–05'),
 ('RX controls','Scan, light and NCV keys','Volume, individual tones, WideScan, live audio in Direct and eight menu items.','06–07'),
 ('Wire map','Continuity test','T568A/B maps and repeated tests. Wiggle RX records intermittent contacts.','08–09'),
@@ -206,7 +209,7 @@ rows=[
 ('Checks','By symptom','Steps to take when a signal or reading is missing.','20')]
 table(55,['Task','Stock firmware','AAP firmware','Page'],[35,40,84,19],rows,[20,20,20,20,20,20,20,20,14],10.1,4.52)
 for i,r in enumerate(rows):link(64+i*20,20 if i<8 else 14,int(r[3][:2]))
-note(245,'TX 017 emulator examples','Readings are simulated. Open the theme selector and the MCU temperature guide on pages 21–22.')
+note(245,'TX 018 emulator examples','Readings are simulated. Open themes, MCU temperature and the Field Bot companion on pages 21–23.')
 link(245,28,21)
 page('TX   /   Navigation','Main menu and jacks','Use the arrows to select a tile. Press [M] to open the tool and [Power] to return to the tile. While Scan is transmitting, the first press of [Power] stops the signal.')
 trio(['tile00','tile05','tile10'],['1   /   Trace and test','2   /   Length and power','3   /   Link and system'])
@@ -216,7 +219,7 @@ table(150,['Green bar','Transmitter jack','Tools'],[43,53,82],[
 ('Top','Top edge','Scan in all transmit modes'),
 ('Upper right','Upper side','Cable Test and QC Test'),
 ('Lower right','Lower side','Flash, Length, Cable Diag, PoE, PoE Scope, Speed, Link Monitor and Link Quality'),
-('No bar','No cable needed','System → System Info, Settings, AAP Settings')],[14,14,19,15],10.3)
+('No bar','No cable needed','System → System Info, Settings, AAP Settings, Field Bot')],[14,14,19,15],10.3)
 split(226,('Tile labels','XT marks stock tools with extra features. AAP marks new tools.'),('LED below the screen','Blue indicates waiting or measuring, green success and red a fault. The LED blinks during continuous tests.'))
 t(16,261,'System settings and language',11,'B',T);t(194,261,'Go to page 18  →',11,'B',T,a='r');link(257,13,18)
 page('TX + RX   /   Tracing','Scan • choose a signal','Start with a known cable. Check that the probe picks up Digital first. Change one setting at a time to distinguish a weak signal from a setup error.')
@@ -393,13 +396,14 @@ step(16,165,2,'Check the minimum and dip depth','After the first reading in the 
 step(16,194,3,'Check the duration','Dips lists the last six events. SEC gives the start time in seconds. FROM V and TO V show peak and minimum. MS measures recovery to within 3 V of the peak, here 15 ms. A dash means recovery is still pending.',178,31)
 note(233,'Keep a record','Write down readings before reconnecting. Power returning starts a new capture. Unplugging can also register as a dip. [Power] returns to PoE when opened from there, or to the main menu when opened from the tile. Timing comes from software samples.',True)
 page('TX   /   System','Language and calibration','Select System on menu page 3. Use ↑ ↓ to select a row and press [M]. Press [Power] to return to the row and again to return to the System tile.')
-trio(['open11','en_stock_about','en_settings'],['Three System sections','Settings → About','AAP Settings'])
+trio(['open11','en_stock_about','en_settings'],['Four System sections','Settings → About','AAP Settings'])
 table(135,['Section','How to use it'],[44,134],[
 ('System Info','← → switches between PHY data, battery history and MCU temperature. See pages 19 and 22.'),
-('Settings','Select English or Russian in Language. In About, check for 2.0.9-aap-017. The QR code opens the project on GitHub.'),
-('AAP Settings','Theme selects FNIRSI/AAP, AAP Radar or AAP Vector. Wires selects T568A/B. Scan Analog sets frequency. Use ↑ ↓ to select and ← → to adjust.')],[15,16,19],10.3)
-block(16,199,'Calibrate Cable Diag with a known length','Complete a 4/4 series. In AAP Settings enter the known length in REF M and the adapter length in ZERO M (0–2 m). Select APPLY REF and press [M]. For a reading of 20 m, a reference of 22 m and ZERO 0, NVP changes from 69 to 76%. Measure again. The calculation requires three valid pairs.',178,35)
-note(240,'What survives normal shutdown','TX saves language, theme, wire colour scheme, NVP, ZERO, Analog frequency, audible alerts and speed target. Logs, charts and the Flash pattern last for the current session. See page 7 for RX settings.')
+('Settings','Select English or Russian in Language. In About, check for 2.0.9-aap-018. The QR code opens the project on GitHub.'),
+('AAP Settings','Theme selects FNIRSI/AAP, AAP Radar or AAP Vector. Wires selects T568A/B, Field Bot toggles ON/OFF, Scan Analog sets Hz.'),
+('Field Bot','Engineer-robot companion: XP, 6 ranks, live moods, stats and 8 field badges. Also opens via Hold ↑ on Home (page 23).')],[12,14,16,15],9.9,4.35)
+block(16,204,'Calibrate Cable Diag with a known length','Complete a 4/4 series. In AAP Settings enter the known length in REF M and the adapter length in ZERO M (0–2 m). Select APPLY REF and press [M]. For a reading of 20 m, a reference of 22 m and ZERO 0, NVP changes from 69 to 76%. Measure again. The calculation requires three valid pairs.',178,34)
+note(241,'What survives normal shutdown','TX saves language, theme, wire scheme, NVP, ZERO, Analog Hz, alerts, speed target and the Field Bot profile (XP, stats, badges, ON/OFF). Logs and Flash pattern stay in RAM. See page 7 for RX.')
 page('TX   /   System Info','TX power and shutdown','Open System → System Info. Press [M] to refresh PHY ID. Press → for Battery and → again for MCU Temp (page 22).')
 trio(['phy_retry','battery9','battery007'],['PHY details','Voltage history','Shutdown cancelled'],54,46)
 table(133,['Row','Meaning'],[49,129],[
@@ -424,7 +428,7 @@ rows=[
 ('Dash instead of length','Repeat the series in Cable Diag. Check the valid reading count N and inspect the adapter.','11'),
 ('Link Quality chart blank','Check speed on page 3/4. The chart needs samples at 1000 Mbps. Target Mbps in Link Monitor sets an alert threshold.','15'),
 ('PoE chart blank','Wait for Standard. For a fresh capture, connect the cable after opening PoE Scope.','17'),
-('Test the key sounds','Enable Volume in System → Settings. Return to System and tap an arrow. TX 017 also clicks on the main tiles. Press [M] in Link Monitor to toggle alerts.','18'),
+('Test the key sounds','Enable Volume in System → Settings. Return to System and tap an arrow. TX 018 also clicks on the main tiles. Press [M] in Link Monitor to toggle alerts.','18'),
 ('Dash instead of PHY ID','Press [M] in System Info. If the chip is still unavailable, open Speed and try again in System Info.','19')]
 hh=[17,17,21,21,17,17,19,16,21,16]
 table(54,['Symptom','What to check','Page'],[50,111,17],rows,hh,10.05,4.52)
@@ -451,11 +455,22 @@ table(133,['Control or field','What it does'],[44,134],[
 ],[19,16,16,17,19],10.2)
 note(236,'How to read the result','The sensor is inside the MCU. Workload, the display and charging can affect it. Use the trend to compare operating conditions. The decimal place shows display resolution. Absolute accuracy has not been established.')
 
-assert pn==22
+page('TX   /   Field Bot','Engineer-robot companion','Open System → Field Bot or hold ↑ on the main menu. Your robot-tester earns XP, ranks and badges from real measurements and reacts to battery, MCU temperature and test results.')
+trio(['bot_main','bot_rank5','bot_badges'],['Trainee · Lv 1','Net Arch · Lv 15','Field Badges · 3/3'])
+table(133,['Feature or key','How it works'],[44,134],[
+('3 pages  [← →]','1/3 animated robot, rank, mood, energy and XP bar. 2/3 career and shift counters. 3/3 eight field badges.'),
+('Real tool XP','Cable Test, Wiggle RX, QC Test, Scan, Flash, Length/Diag (+meters), PoE/dips, Link/1G and MCU Temp award XP automatically.'),
+('6 visual ranks','Trainee, Crimper, Installer, SCS Tech, Link Pro and Net Arch (Lv 1–99). Antenna, belt, crimper and probe evolve with rank.'),
+('Live reactions','Reacts to USB charging, low battery, warm/cold MCU, caught faults, streaks and idle sleep. Press [M] on 1/3 for a Hi-5.'),
+('ON / OFF & Reset','Toggle Field Bot ON/OFF in System → AAP Settings. On page 3/3 hold [M] then press [M] to reset career progress.'),
+],[17,19,17,18,17],10.0,4.45)
+note(236,'Saved without extra Flash wear','The 32-byte profile is stored with a checksum in the same 2 KB settings page (0x0807F900) on normal shutdown. Turning Field Bot OFF hides the Radar/Vector HUD and pauses XP without erasing stats.')
+
+assert pn==23
 c.save()
 pn='front'
 start('02_Case_90x160mm.pdf',90,160,'Pocket card • 90 × 160 mm')
-head('Transmitter','TX 017','1')
+head('Transmitter','TX 018','1')
 rich(4,15,'Arrow keys select.   |M| open.   |Power| back.',6.9,82)
 t(4,19.3,'The green edge marker points to the jack for the selected tool.',6.55,'S',G,82)
 cards=[
@@ -470,16 +485,16 @@ cards=[
 ('Speed  •  link rate','|M| test   |↑ ↓| PHY data','Peer shows advertised rates'),
 ('Link Monitor  •  events','|← →| pages    |M| sound','On 4/4   |↑ ↓| alert target'),
 ('Link Quality  •  IDLE','1 / 5 / 15 min chart','Hold |M| to reset'),
-('System  •  settings','|↑ ↓| row   |M| open','See three sections below')]
+('System  •  settings','|↑ ↓| row   |M| open','See four sections below')]
 for j,(name,tail) in enumerate([('1   Trace and test','Scan on top • Cable and QC upper • Flash lower'),('2   Length and PoE','Lower side jack'),('3   Link and system','Lower side jack • System needs no cable')]):
  y=24+32.1*j
  strip(y,name,tail)
  for k in range(4):minirow(j*4+k,3.8+42.55*(k%2),y+7.7+11.7*(k//2),*cards[j*4+k])
  line(4,y+18.1,86,y+18.1,D,.16);line(44.7,y+7.3,44.7,y+29.7,D,.16)
 strip(120.5,'Inside System','Power returns to the previous level')
-for i,(k,v) in enumerate([('System Info','|← →| PHY, battery, MCU temperature'),('Settings','Language, volume, About.'),('AAP Settings','Theme, T568A/B, NVP, ZERO, Analog Hz.')]):
- y=128.1+i*7.1;ico(12+i,4,y,5.5);t(11,y+1.4,k,6.6,'B',N,18)
- rich(29,y+1.5,v,6.5,57)
+for i,(idx,k,v) in enumerate([(12,'System Info','|← →| PHY, battery, MCU temperature'),(13,'Settings','Language, volume, About.'),(14,'AAP Settings','Theme, T568A/B, NVP, ZERO, Analog, Bot.'),(16,'Field Bot','Hold |↑| on Home. XP, ranks, 8 badges.')]):
+ y=127.4+i*5.75;ico(idx,4,y,4.8);t(10.4,y+1.1,k,6.4,'B',N,18.2)
+ rich(29,y+1.15,v,6.25,57)
 t(4,151.6,'Hold Power to shut down normally and save settings.',6.43,'S',T,82)
 c.showPage()
 pn='back'
@@ -530,22 +545,22 @@ t(4,152.1,'A silent NCV reading does not rule out live voltage.',6.4,'B',O,82)
 c.save()
 
 pn='tx'
-start('03_TX_47x118mm.pdf',47,118,'TX 017 transmitter • 12 tiles and System • 47 × 118 mm')
-b(1.6,1.55,43.8,5.25,N,.85)
-t(2.85,3.04,'TX 017',5.9,'B',C)
-t(44.25,3.1,'Arrows select   M open   Power back',4.72,'S',W,34,'r')
+start('03_TX_47x118mm.pdf',47,118,'TX 018 transmitter • 12 tiles and System • 47 × 118 mm')
+b(1.6,1.55,43.8,5.0,N,.85)
+t(2.85,2.95,'TX 018',5.8,'B',C)
+t(44.25,3.0,'Arrows select   M open   Power back',4.7,'S',W,34,'r')
 def txrow(i,yy,name,subtitle,*rows):
- h=6.44+2.35*(len(rows)-1)
- x=7.82;side=4.75
+ h=5.92+2.2*(len(rows)-1)
+ x=7.7;side=4.5
  ico(i,1.95,yy+(h-side)*.5,side)
- t(x,yy+.7,name,5.22,'B',N,20)
- t(44.9,yy+.82,subtitle,4.76,'B',T,36.8-length(name,5.22,'B'),'r')
+ t(x,yy+.55,name,5.1,'B',N,20)
+ t(44.9,yy+.68,subtitle,4.68,'B',T,36.8-length(name,5.1,'B'),'r')
  for j,r in enumerate(rows):
-  rich(x,yy+3.45+2.35*j,r,4.89,37.3,N,T,'S')
- if i not in (11,14):line(2,yy+h,45,yy+h,D,.13)
+  rich(x,yy+3.18+2.2*j,r,4.78,37.4,N,T,'S')
+ if i not in (11,16):line(2,yy+h,45,yy+h,D,.13)
  return yy+h
 
-y=7.15
+y=6.9
 y=txrow(0,y,'Scan','Trace • top','|↑ ↓| mode   |M| run   Hold |M| info','Smart Scan → RX Digital. Analog |← →| Hz')
 y=txrow(1,y,'Cable Test','Map • upper','|← →| RX / Switch    |↑ ↓| Repeat / Wiggle RX','|M| run / pause   Hold |M| reset loop')
 y=txrow(2,y,'QC Test','Crimp • upper','|← →| T568A / T568B • pins 1–8')
@@ -558,14 +573,15 @@ y=txrow(8,y,'Speed','Rate • lower','|M| test    |↑ ↓| PHY details')
 y=txrow(9,y,'Link Monitor','Events • lower','|← →| pages   4/4 |↑ ↓| target   |M| sound')
 y=txrow(10,y,'Link Quality','Errors • lower','1 Gbps IDLE. Hold |M| to reset.')
 y=txrow(11,y,'System','Settings','|↑ ↓| select   |M| open   |Power| back')
-y+=.45
-b(1.6,y,43.8,3.85,T,.6)
-t(2.8,y+.95,'Inside System',5.1,'B',W)
-t(44.25,y+.95,'No cable',4.85,'S',W,24,'r')
-y+=4.2
+y+=.35
+b(1.6,y,43.8,3.6,T,.6)
+t(2.8,y+.82,'Inside System',5.0,'B',W)
+t(44.25,y+.82,'No cable',4.75,'S',W,24,'r')
+y+=3.9
 y=txrow(12,y,'System Info','PHY and MCU','|← →| PHY, battery, MCU temp')
 y=txrow(13,y,'Settings','Device','Language, volume and version.')
-y=txrow(14,y,'AAP Settings','Theme and NVP','|← →| theme, T568A/B, ZERO, Hz')
+y=txrow(14,y,'AAP Settings','Theme and Bot','|← →| theme, T568A/B, ZERO, Bot')
+y=txrow(16,y,'Field Bot','Companion','Hold |↑| Home • |← →| XP, stats, badges')
 print('TX end',y);assert y<=117
 c.save()
 pn='rx'
@@ -623,7 +639,7 @@ for i,(k,v) in enumerate([
 c.save()
 
 audit=[]
-for path_pdf,(w,h,num) in zip(files,[(210,297,22),(90,160,2),(47,118,1),(120,20,1)]):
+for path_pdf,(w,h,num) in zip(files,[(210,297,23),(90,160,2),(47,118,1),(120,20,1)]):
  rd=PdfReader(path_pdf)
  assert len(rd.pages)==num
  for i,p in enumerate(rd.pages):

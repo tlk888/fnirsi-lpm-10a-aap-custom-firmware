@@ -1,7 +1,7 @@
-"""Build 017 from the checked 004 core, verifying the intermediate image hashes."""
+"""Build 018 from the checked 004 core, verifying the intermediate image hashes."""
 from aap004 import build as prior,BASE,NAME,HERE,ROOT,asm,digest,require,CS,version
 import struct,os,subprocess,itertools,json,sys
-OUT=HERE/version(17)
+OUT=HERE/version(18)
 DEST=HERE.parent/'dist/tx'
 OLD=OUT/'baseline'
 ICON=0x332ed
@@ -153,7 +153,7 @@ def build():
     edits={}
     edits[0x8918]=(b'https://t.me/tlk888\0',b'github.com/tlk888'.ljust(20,b'\0'))
     hook(0x10a86,'strb.w r0,[r1,#0xa5]','factory_language')
-    for p in (0x87d8,0x8937):edits[p]=(b'04',b'17')
+    for p in (0x87d8,0x8937):edits[p]=(b'04',b'18')
     for p in (0x59ee,0x59f2,0x59fa,0x59fe,0x5a0a,0x5a10,0x5a1a,0x5a20,0x5a2c,0x5a32):
         assert 176<=orig[p]<=215
         edits[p]=(orig[p:p+1],bytes([orig[p]+20]))
@@ -166,6 +166,7 @@ def build():
         require(len(a)==4,'ring');b[p:p+4]=a;sites[p]='8192 ring'
     hook(0x7a72,'bl 0x7ba8','gauge_mv')
     hook(0x722a,'bl 0x17b8','pack_settings')
+    hook(0x724a,'bl 0xc950','save_lock')
     hook(0x707e,'bl 0x17b8','read_settings')
     hook(0x13140,'bl 0x699c','led_tick')
     for p in (0x4ec6,0x4ef0,0x113cc):hook(p,'bl 0x8244','defer_led')

@@ -122,9 +122,10 @@ def nav(i):
     n=[11,9,5,7,11,1][i]
     def sysrow(a,c,w,g,call,d,p,dr):
         from pro012 import get
-        n=0 if i==0 else 2
-        diff=(n-get(c).system)%3
-        if diff:p(2 if diff==1 else 3)
+        target=0 if i==0 else 2
+        while get(c).system!=target:
+            diff=(target-get(c).system)%4
+            p(2 if diff<=2 else 3)
         p(4)
     return [home(n),4]+([sysrow] if n==11 else [])
 def link(a,c,w,g,call,d,p,dr):
@@ -182,7 +183,7 @@ def demos():
     show('switch',*nav(5),wire(0))
     show('open',*nav(5),wire(1,'open'))
     show('dup',*nav(5),wire(1,'dup'))
-    show('ref',*nav(2),4,diag,1,0,*nav(4),3,3,4)
+    show('ref',*nav(2),4,diag,1,0,*nav(4),3,3,3,4)
 
 def saving(a,c,w,g,call,d,p,dr):
  mem=0x807f800
@@ -195,7 +196,7 @@ def saving(a,c,w,g,call,d,p,dr):
  def stub(u,ip,z,t):
     v=u.reg_read(R0);off=ip-BIAS
     if off==0xc964:
-        require(mem<=v<mem+204,'flash write')
+        require((mem<=v<mem+204) or (0x807f900<=v<0x807f920),'flash write')
         w(v,u.reg_read(R1),4)
     if off==0xc8ac:require(v==mem,'erase')
     if off==0xc950:lock.append(1)

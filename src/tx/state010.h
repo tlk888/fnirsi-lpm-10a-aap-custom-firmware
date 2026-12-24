@@ -6,6 +6,7 @@ typedef union {
  Temp17 temp;
  LinkEvent log[16];
  struct { H bins[60]; U at[9],sum[9]; } errors;
+ U grid[14];
 } LinkStore;
 _Static_assert(sizeof(LinkStore)==192,"link workspace");
 typedef struct {U time,ms; H high,low;} Dip;
@@ -25,11 +26,15 @@ typedef struct {
  U bursts;
  B inBurst,scale,threshold,qmute,clipped;
  B ledLast,ledHold,ledOwner,ledFault,diagLed,ledResult,therm;
- U grid[14],seed;
+ U seed;
  H shape;
  B col,line,next,kind15,paused,lines,theme,step; H score,best;
+ U botXp,botMeters,botAct;
+ H botCables,botFaults,botDiags,botPoe,botLinks,botGigs,botScans,botShiftXp;
+ B botBadges,botOff,botMood,botEnergy,botShift,botPage,botAnim,botEv;
+ B botQc,botScan,botLink,botConfirm;
 } Extra;
-_Static_assert(sizeof(Extra)<=1536,"ring reserve");
+_Static_assert(sizeof(Extra)<=1532,"ring reserve");
 _Static_assert(sizeof(State)==204,"layout");
 #define QMODE (X.lp>=4)
 #define X (*(volatile Extra*)0x20002444)
@@ -51,8 +56,47 @@ EXT void pack_settings(B *dst,B *src,U n){
  dst[165]=best^1;
  W(dst+200)=(tags[i]<<28)|((checksum(v)^dst[165]^mask16(i))<<20)|v;
 }
+// Companion profile lives in the same 2 KB settings page (0x0807f800..0x0807ffff)
+// right after the 204-byte settings record, causing zero extra Flash page erases.
+#define BOT_PAGE_ADDR 0x0807f900u
+#define BOT_MAGIC 0x424f5431u
+static EXT U bot_crc(const U *w,U n){
+ U h=0x811c9dc5u;
+ for(U i=0;i<n;i++){
+  U v=w[i];
+  for(U b=0;b<4;b++){h^=(v>>(8*b))&255u;h*=0x01000193u;}
+ }
+ return h^0xa55a3c96u;
+}
+static EXT void bot_load(void){
+ U w[8];
+ const volatile U *p=(const volatile U*)BOT_PAGE_ADDR;
+ for(U i=0;i<8;i++)w[i]=p[i];
+ if(!X.botEnergy)X.botEnergy=75;
+ if(w[0]!=BOT_MAGIC||w[7]!=bot_crc(w,7))return;
+ X.botXp=w[1];X.botMeters=w[2];
+ X.botCables=w[3]&65535u;X.botFaults=w[3]>>16;
+ X.botDiags=w[4]&65535u;X.botPoe=w[4]>>16;
+ X.botLinks=w[5]&65535u;X.botGigs=w[5]>>16;
+ X.botScans=w[6]&65535u;X.botBadges=(w[6]>>16)&255u;
+ X.botOff=(w[6]>>24)&1u;
+}
+EXT void save_lock(void){
+ U w[8];
+ w[0]=BOT_MAGIC;
+ w[1]=X.botXp;
+ w[2]=X.botMeters;
+ w[3]=((U)X.botCables)|((U)X.botFaults<<16);
+ w[4]=((U)X.botDiags)|((U)X.botPoe<<16);
+ w[5]=((U)X.botLinks)|((U)X.botGigs<<16);
+ w[6]=((U)X.botScans)|((U)X.botBadges<<16)|((U)(X.botOff&1u)<<24);
+ w[7]=bot_crc(w,7);
+ for(U i=0;i<8;i++)F(0xc964)(BOT_PAGE_ADDR+4u*i,w[i]);
+ F(0xc950)();
+}
 EXT void read_settings(B *dst,B *src,U n){
  F(0x17b8)(dst,src,n);if(n!=200)return;
+ bot_load();
  U x=W(src+200),v=x&0xfffff,tag=x>>28,low=src[165],bad=checksum(v)^((x>>20)&255);
  dst[165]=1;
  for(U i=0;i<6;i++)if(tags[i]==tag){

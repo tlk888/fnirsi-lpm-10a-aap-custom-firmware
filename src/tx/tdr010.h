@@ -12,6 +12,7 @@ static void diag_led(void){
  U mid=median(med,4);
  U d=mid-med[0];if(med[3]-mid>d)d=med[3]-mid;
  X.diagLed=d>200&&d*10>mid?1:2;
+ bot_ev(BOT_DIAG,(((mid+50u)/100u)&0x7fffu)|(X.diagLed==1?0x8000u:0u));
 }
 static void launch_diag(void){S.stamp=ticks;S.runs=0;S.armed=1;S.ref=0;X.tdr=65535;event(0);}
 static void tdr_page(void){

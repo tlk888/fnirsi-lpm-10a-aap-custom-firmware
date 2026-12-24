@@ -125,7 +125,7 @@ def menus():
  for i in range(6):
     trial('return'+str(i),*nav(i),return_to(i))
  trial('direct',direct)
- trial('analog_setting',*nav(4),3,4)
+ trial('analog_setting',*nav(4),3,3,4)
 def measurements():
  import prior007 as pr
  for j,k,n in [(2,'M','12.5'),(1,'CM','1250'),(0,'IN','492')]:

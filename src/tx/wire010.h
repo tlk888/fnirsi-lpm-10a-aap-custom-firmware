@@ -18,6 +18,8 @@ static void record_test(void){
  }
  if(bad){X.failed++;alarm();}
  if(++X.tests==65535)X.running=0;
+ if(bad&&(X.failed==1||!(X.failed%5)))bot_ev(BOT_WIGGLE_FAULT,X.tests);
+ else if(!bad&&!(X.tests%5))bot_ev(BOT_WIGGLE_STEP,X.tests);
  X.repeatAt=ticks;
 }
 static void wiggle(void){
