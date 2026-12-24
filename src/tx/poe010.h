@@ -14,6 +14,7 @@ static void poe_tick(U before){
   S.markAt=S.lastLow=S.lastHigh=S.point=S.peak=S.dipping=0;
   X.di=X.dh=X.dips=X.pcnt=X.psum=X.maxV=X.minV=0;
   X.started=now;X.elapsed=0;X.lastActive=1;
+  bot_ev(BOT_POE,0);
   if(X.held&&X.restarts<65535)X.restarts++;
   X.held=1;
   for(int j=0;j<120;j++)X.dt[j]=j<120-X.history?65535:X.pre[(X.ringIndex+j)%120];
@@ -30,6 +31,7 @@ static void poe_tick(U before){
  if(mv+3000<=S.peak){
   if(!S.dipping){
    X.ledFault=1;S.markAt=S.point;S.lastLow=mv;S.lastHigh=S.peak;S.dipping=1;
+   bot_ev(BOT_POE_DIP,0);
    if(X.dips<65535)X.dips++;
    X.dstart=now;X.di=(X.di+1)%6;if(X.dh<6)X.dh++;
    X.sag[X.di].time=now-X.started;X.sag[X.di].ms=~0u;X.sag[X.di].high=S.peak;

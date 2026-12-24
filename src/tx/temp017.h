@@ -98,6 +98,7 @@ static EXT void temp_poll(void){
  leave();
  if(!err)err=temp_calc(&T17);
  T17.err=err;cache17(&T17,err);
+ if(!err&&T17.n==1)bot_ev(BOT_TEMP,0);
  if(err||T17.n>=900)T17.run=0;
  else awake();
 }

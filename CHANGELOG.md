@@ -1,13 +1,16 @@
-# TX 017 + RX 003
+# TX 018 + RX 003
 
 [Current validation record / Протокол проверки](docs/validation.json)
 
 | Image / Образ | Bytes | SHA-256 |
 |---|---:|---|
-| TX 2.0.9-aap-017 | 393216 | `203573b24e27d892aa61ab001c4040fcc46b84e1fc3571b58db9d28a0946dcb9` |
+| TX 2.0.9-aap-018 | 393216 | `03be7c19c5064c9206ed66f1c366c133b1ccd7041261f8243a39f568f4b86669` |
 | RX 3.0.1-aap-003 | 36864 | `6bccd77c29c26f6ae4dc47f2805b774959ed22331a34ff291fd63a7987831cec` |
 
 ## English
+
+- **TX 018** introduces **Field Bot**, a built-in engineer-robot companion under System → Field Bot (and via Hold ↑ on the main menu). Real tests across Cable Test, Repeat/Wiggle RX, QC Test XT, Scan, Flash, Length/Cable Diag, PoE/PoE Scope, Link Monitor/Quality and MCU Temp award XP, advance 6 visual ranks (Lv 1–99), track shift/career stats and unlock 8 field badges. The robot reacts to USB charging, low battery, MCU temperature, caught defects and streaks. Radar and Vector themes display a mini-bot in the home HUD. Toggle Field Bot ON/OFF in System → AAP Settings. A 32-byte checksummed profile saves on normal shutdown inside the existing 2 KB settings page (`0x0807F900`) with zero extra Flash erases. RX 003 stays unchanged. Both field guides expand to 23 pages.
+- **Checks** · 184 TX scenarios and captures, 24 themed tool routes, 81 settings cases, 1,600 paired signal phases, and the full `bot018` suite (9 tool hooks, 8 badges, 3 themes, EN/RU, OFF gate, reset confirmation and 256 single-bit Flash CRC checks) in emulation.
 
 - **TX 017** adds FNIRSI/AAP, AAP Radar and AAP Vector under System → AAP Settings → Theme. Radar and Vector show CPU load, MCU temperature and battery voltage. System Info gains page 3 for sensor readings. QC Test XT switches T568A/B with ← →. Language moves to Settings. RX 003 stays unchanged. Both field guides now have 22 pages.
 - **Checks** · 184 TX scenarios and captures, 24 themed tool routes, 81 settings cases and 1,600 paired signal phases in emulation. The owner confirmed TX 017 on the project kit after earlier temperature checks on a test build, including a return to room temperature after cooldown.
@@ -26,9 +29,12 @@
 
 **TX-011-01 · Fixed in TX 012.** The owner reported silent keys after leaving Settings in TX 011. The emulator reproduced the missing call and verified 25 button events on TX 012. The test tracks requests to the factory buzzer routine. It does not record physical audio.
 
-**Hardware coverage.** The owner confirmed TX 012, key sounds on TX 013, TX 015, TX 017 and RX 003 on the project kit. USB recovery has not been verified. [Download the TX and RX ZIPs](https://github.com/tlk888/fnirsi-lpm-10a-aap-custom-firmware/releases/tag/tx017-rx003).
+**Hardware coverage.** The owner confirmed TX 012, key sounds on TX 013, TX 015, TX 017 and RX 003 on the project kit; TX 018 is emulator-verified and pending hardware confirmation. USB recovery has not been verified. [Download the TX and RX ZIPs](https://github.com/tlk888/fnirsi-lpm-10a-aap-custom-firmware/releases/tag/tx018-rx003).
 
 ## Русский
+
+- **TX 018** добавляет **Напарника (`Field Bot`)** — встроенного инженера-робота-тестера в меню Система → Напарник (а также по удержанию ↑ с главного экрана). Реальные замеры в Cable Test, Repeat/Wiggle RX, QC Test XT, Scan, Flash, Length/Cable Diag, PoE/PoE Scope, Link Monitor/Quality и Темп. МК приносят XP, повышают 6 визуальных рангов (LV 1–99), ведут статистику смены/карьеры и открывают 8 достижений. Робот реагирует на зарядку по USB, низкий АКБ, температуру МК, пойманные дефекты и серии. В темах Radar и Vector мини-бот отображается в HUD главного меню. Переключатель Вкл/Выкл находится в Система → Опции AAP. Профиль (32 байта с контрольной суммой) сохраняется при штатном выключении в ту же 2 КБ страницу настроек (`0x0807F900`) без лишних циклов стирания Flash. RX 003 без изменений. Оба руководства расширены до 23 страниц.
+- **Проверки** · 184 сценария и кадра TX, 24 маршрута по утилитам, 81 проверка настроек, 1600 фаз сигнала и полный набор `bot018` (9 хуков инструментов, 8 значков, 3 темы, EN/RU, режим Выкл, подтверждение сброса и 256 однобитных проверок CRC во Flash) в эмуляторе.
 
 - **TX 017** добавляет выбор FNIRSI/AAP, AAP Radar и AAP Vector в System → AAP Settings → Theme. В Radar и Vector видны загрузка CPU, температура МК и напряжение батареи. В System Info добавлена третья страница с датчиком. В QC Test XT стрелки ← → переключают T568A/B. Язык выбирается в Settings. RX 003 без изменений. Оба руководства расширены до 22 страниц.
 - **Проверки** · 184 сценария и кадра TX, 24 маршрута по утилитам, 81 проверка настроек и 1600 фаз сигнала в эмуляторе. Владелец подтвердил работу TX 017 на своём приборе; ранее датчик температуры МК проверен на тестовой сборке, включая возврат к комнатной температуре после остывания.
@@ -47,4 +53,4 @@
 
 **TX-011-01 · Исправлено в TX 012.** На TX 011 владелец обнаружил пропуск звука после выхода из Settings. В эмуляторе воспроизвели пропущенный вызов и проверили 25 событий на TX 012. Тест регистрирует обращения к штатной функции звука. Реальную громкость он не измеряет.
 
-**Проверка на приборе.** Владелец подтвердил работу TX 012, звука на TX 013, TX 015, TX 017 и RX 003 на своём комплекте. Восстановление по USB не подтверждено. [Скачать архивы TX и RX](https://github.com/tlk888/fnirsi-lpm-10a-aap-custom-firmware/releases/tag/tx017-rx003).
+**Проверка на приборе.** Владелец подтвердил работу TX 012, звука на TX 013, TX 015, TX 017 и RX 003 на своём комплекте; TX 018 проверена в эмуляторе и ожидает подтверждения на приборе. Восстановление по USB не подтверждено. [Скачать архивы TX и RX](https://github.com/tlk888/fnirsi-lpm-10a-aap-custom-firmware/releases/tag/tx018-rx003).

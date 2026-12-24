@@ -63,7 +63,7 @@ static const char *const titles[][2]={
  {"Scan","Поиск"},{"Cable Test","Распиновка"},{"QC Test","Обжим"},{"Flash","Порт"},
  {"Length","Длина"},{"Cable Diag","Диагностика"},{"PoE","PoE"},{"PoE Scope","График PoE"},
  {"Speed","Скорость"},{"Link Monitor","Монитор"},{"Link Quality","Качество"},{"System","Система"},
- {"System Info","Сведения"},{"Settings","Настройки"},{"AAP Settings","Опции AAP"}};
+ {"System Info","Сведения"},{"Settings","Настройки"},{"AAP Settings","Опции AAP"},{"Field Bot","Напарник"}};
 static void tile(int i){
  U j=i%4,sel=S.choice==i,b=sel?GOLD:PANEL;
  int x=61+(j%2)*118,y=(j/2)*137;
@@ -174,10 +174,12 @@ static EXT void terminal(int old){
   char idx[]={'0'+(i+1)/10,'0'+(i+1)%10,' ','/',' ','1','2',0};
   txt(94,88,idx,GRAY,SURFACE);
   if(i!=11)mark(i==5||i==7||i==9||i==10,191,93);
+  if(!X.botOff)bot_mini(195,48,SURFACE);
   for(int j=i&~3;j<(i&~3)+4;j++)if(all||j==old||j==i)row16(j);
   box(226,60,14,170,0);
  }else{
   for(int j=0;j<3;j++)box(95+j*18,29,14,3,j==i/4?ACCENT:FRAME);
+  if(!X.botOff)bot_micro(10,26);
   if(all)for(int j=i&~3;j<(i&~3)+4;j++)vector_tile(j);
   else{
    vector_tile(old);vector_tile(i);
@@ -227,22 +229,29 @@ void home_tiles(U update){
  paint(-1);
 }
 static void sysitem(int j){
- int y=55+j*76;U sel=X.system==j,b=sel?GOLD:PANEL;
+ int y=55+j*57;U sel=X.system==j,b=sel?GOLD:PANEL;
  if(X.theme){
-  box(9,y,219,68,b);
+  box(9,y,219,51,b);
   if(X.theme==1){
-   box(9,y,4,68,sel?ACCENT:FRAME);
-   if(sel){corners(14,y,214,68,ACCENT);}
+   box(9,y,4,51,sel?ACCENT:FRAME);
+   if(sel){corners(14,y,214,51,ACCENT);}
   }
-  else corners(9,y,219,68,sel?ACCENT:FRAME);
- }else panel(9,y,219,68,b,sel?0xffe0:BORDER);
- sprite(j+12,43,y+34,b);
- txt(81,y+26,titles[j+12][S.ru],FG,b);
- txt(208,y+26,">",sel?0xffe0:GRAY,b);
+  else corners(9,y,219,51,sel?ACCENT:FRAME);
+ }else panel(9,y,219,51,b,sel?0xffe0:BORDER);
+ if(j==3){
+  box(22,y+6,40,39,X.theme?0x0842:BG);
+  bot_mini(30,y+13,X.theme?0x0842:BG);
+  char lv[8];
+  if(X.botOff){lv[0]='O';lv[1]='F';lv[2]='F';lv[3]=0;}
+  else F(0x138c)(lv,"L%d",(int)bot_level(X.botXp));
+  txt(172,y+18,lv,X.botOff?GRAY:(X.theme?ACCENT:YEL),b);
+ }else sprite(j+12,43,y+25,b);
+ txt(81,y+18,titles[j+12][S.ru],FG,b);
+ txt(208,y+18,">",sel?0xffe0:GRAY,b);
 }
 static void menu(void){
  head(titles[11][S.ru]);if(!X.theme)F(0x62fc)();
- for(int j=0;j<3;j++)sysitem(j);
+ for(int j=0;j<4;j++)sysitem(j);
  if(X.theme==1)hint16(288,L("[M] Open    [Power] Back","[M] Выбор  [Power] Назад"),BG);
  else txt(16,288,L("[M] Open    [Power] Back","[M] Выбор  [Power] Назад"),X.theme?ACCENT:FG,X.theme?0:PANEL);
 }

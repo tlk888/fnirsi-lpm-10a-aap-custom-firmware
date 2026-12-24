@@ -43,7 +43,7 @@ def check():
     for lang in ['en','ru']:
         pdfs=sorted((ROOT/'docs/pdf'/lang).glob("*.pdf"))
         assert len(pdfs)==4
-        for i,(p,(w,h,n)) in enumerate(zip(pdfs,[(210,297,22),(90,160,2),(47,118,1),(120,20,1)])):
+        for i,(p,(w,h,n)) in enumerate(zip(pdfs,[(210,297,23),(90,160,2),(47,118,1),(120,20,1)])):
             doc=PdfReader(p)
             assert len(doc.pages)==n and not doc.is_encrypted
             if i==0:
@@ -61,7 +61,7 @@ def check():
             if lang=="en":assert not re.search('[а-яА-ЯёЁ]',text)
             assert all(x not in text for x in ('Smart ID','AAP Tools','TX 008','RX 002'))
             if i in (1,2):
-                for title in ['Scan','Cable Test','QC Test','Flash','Length','Cable Diag','PoE','PoE Scope','Speed','Link Monitor','Link Quality','System Info','Settings','AAP Settings']:
+                for title in ['Scan','Cable Test','QC Test','Flash','Length','Cable Diag','PoE','PoE Scope','Speed','Link Monitor','Link Quality','System Info','Settings','AAP Settings','Field Bot']:
                     assert title in text,(p,title)
             if i in (1,3):assert all(x in text for x in ['RX 003','Direct','WideScan','Isolate'])
     data=json.loads((ROOT/'docs/validation.json').read_text('utf8'))
@@ -75,6 +75,8 @@ def check():
     ui=data['tx017']
     assert (ui['themes'],ui['languages'],ui['lcd_routes'],ui['settings_cases'])==(3,2,24,81)
     assert ui['temperature']['sha256']==data['images']['tx']
+    bot=data['tx018']
+    assert bot['flash_crc_bits']==256 and bot['ram_bytes']<=1532 and bot['field_bot']['sha256']==data['images']['tx']
     from PIL import Image
     import hashlib
     tiles=data['home_menu']['rgb_sha256']

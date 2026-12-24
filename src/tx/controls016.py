@@ -17,11 +17,11 @@ def verify(a,c,w,g,call,d,p,dr):
  for n in range(59): tick(n)
  assert get(c).line==0
  tick(59);assert get(c).line==1
- p(2);assert any(get(c).grid)
+ p(2);assert any(get(c).store.grid)
  def clear(n):
-  for i in range(14):w(x+State.grid.offset+4*i,0 if i<14-n else 0x11111011,4)
+  for i in range(14):w(x+State.store.offset+4*i,0 if i<14-n else 0x11111011,4)
   setx(w,'shape',[0,1,9,73][n],2);setx(w,'col',2);setx(w,'line',14-n)
-  call('settle');assert not any(get(c).grid)
+  call('settle');assert not any(get(c).store.grid)
  for lines,score in [(1,1),(2,4),(3,10)]:
   clear(lines);assert get(c).score==score and get(c).best==score
  assert get(c).lines==6
@@ -35,7 +35,7 @@ def verify(a,c,w,g,call,d,p,dr):
    setx(w,'theme',t);w(MEM+74,ru)
    setx(w,'paused',2);p(4)
    for j in range(2):
-    if j:w(x+State.grid.offset+4*6,0x01101210,4)
+    if j:w(x+State.store.offset+4*6,0x01101210,4)
     call('board');region=lambda:a.lcd.pixels[240*60:240*275]
     before=region();p(3);assert region()!=before;p(3);assert region()==before,(t,ru,j)
     if t:

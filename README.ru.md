@@ -1,8 +1,8 @@
 # LPM-10A AAP
 
-[English](README.md) · [Полное руководство · 22 стр.](docs/pdf/ru/01_LPM-10A_AAP_017_003_RU.pdf) · [Сборка](docs/DEVELOPMENT.ru.md) · [Участие](CONTRIBUTING.ru.md) · [![Проверка на эмуляторе](https://github.com/tlk888/fnirsi-lpm-10a-aap-custom-firmware/actions/workflows/core.yml/badge.svg?branch=main)](https://github.com/tlk888/fnirsi-lpm-10a-aap-custom-firmware/actions/workflows/core.yml)
+[English](README.md) · [Полное руководство · 23 стр.](docs/pdf/ru/01_LPM-10A_AAP_018_003_RU.pdf) · [Сборка](docs/DEVELOPMENT.ru.md) · [Участие](CONTRIBUTING.ru.md) · [![Проверка на эмуляторе](https://github.com/tlk888/fnirsi-lpm-10a-aap-custom-firmware/actions/workflows/core.yml/badge.svg?branch=main)](https://github.com/tlk888/fnirsi-lpm-10a-aap-custom-firmware/actions/workflows/core.yml)
 
-**FNIRSI LPM-10A · прошивка AAP от [A.A. Penkovskiy](https://t.me/tlk888).** Поиск кабеля, контроль контактов при изгибе, запись запуска PoE и мониторинг гигабитной линии.
+**FNIRSI LPM-10A · прошивка AAP от [A.A. Penkovskiy](https://t.me/tlk888).** Поиск кабеля, контроль контактов при изгибе, запись запуска PoE, мониторинг гигабитной линии и встроенный напарник-робот Field Bot.
 
 **Репозитории:** [GitHub](https://github.com/tlk888/fnirsi-lpm-10a-aap-custom-firmware) · [GitVerse](https://gitverse.ru/tlk/fnirsi-lpm-10a-aap-custom-firmware)
 
@@ -10,14 +10,31 @@
 
 | Устройство | Готовый ZIP | Файл для копирования по USB |
 |---|---|---|
-| TX · Передатчик | [**Скачать TX 017**](https://github.com/tlk888/fnirsi-lpm-10a-aap-custom-firmware/releases/download/tx017-rx003/AAP-LPM-10A-TX-017.zip) | `LPM-10A_TX_V2.0.9_260907.bin` |
-| RX · Щуп | [**Скачать RX 003**](https://github.com/tlk888/fnirsi-lpm-10a-aap-custom-firmware/releases/download/tx017-rx003/AAP-LPM-10A-RX-003.zip) | `UPDATE.bin` |
+| TX · Передатчик | [**Скачать TX 018**](https://github.com/tlk888/fnirsi-lpm-10a-aap-custom-firmware/releases/download/tx018-rx003/AAP-LPM-10A-TX-018.zip) | `LPM-10A_TX_V2.0.9_260907.bin` |
+| RX · Щуп | [**Скачать RX 003**](https://github.com/tlk888/fnirsi-lpm-10a-aap-custom-firmware/releases/download/tx018-rx003/AAP-LPM-10A-RX-003.zip) | `UPDATE.bin` |
 
-[**Скачать все восемь PDF**](https://github.com/tlk888/fnirsi-lpm-10a-aap-custom-firmware/releases/download/tx017-rx003/AAP-LPM-10A-Manuals.zip) · [SHA256SUMS](https://github.com/tlk888/fnirsi-lpm-10a-aap-custom-firmware/releases/download/tx017-rx003/SHA256SUMS) · [Релиз на GitHub](https://github.com/tlk888/fnirsi-lpm-10a-aap-custom-firmware/releases/tag/tx017-rx003) · [Релизы на GitVerse](https://gitverse.ru/tlk/fnirsi-lpm-10a-aap-custom-firmware/releases)
+[**Скачать все восемь PDF**](https://github.com/tlk888/fnirsi-lpm-10a-aap-custom-firmware/releases/download/tx018-rx003/AAP-LPM-10A-Manuals.zip) · [SHA256SUMS](https://github.com/tlk888/fnirsi-lpm-10a-aap-custom-firmware/releases/download/tx018-rx003/SHA256SUMS) · [Релиз на GitHub](https://github.com/tlk888/fnirsi-lpm-10a-aap-custom-firmware/releases/tag/tx018-rx003) · [Релизы на GitVerse](https://gitverse.ru/tlk/fnirsi-lpm-10a-aap-custom-firmware/releases)
 
 Распакуйте ZIP, откройте **INSTALL.txt** и скопируйте BIN под исходным именем. Если на щупе уже стоит RX 003, обновите только TX.
 
-## TX 017 · Три темы оформления
+## TX 018 · Напарник (`Field Bot`) — инженер-робот-тестер
+
+**Система → Напарник** (или **Долго ↑** с главного экрана) · Лёгкий живой компаньон внутри тестера. Пиксельный робот-монтажник превращает повседневные замеры в наглядный прогресс смены и карьеры, не мешая и не замедляя диагностику.
+
+| Напарник · LV 4 (Radar) | Архитектор · LV 15 (Vector) | Зарядка · живые реакции |
+|:---:|:---:|:---:|
+| ![Напарник в Radar](docs/screens/bot_radar_ru.png) | ![Архитектор LV 15](docs/screens/bot_rank5.png) | ![Зарядка бота](docs/screens/bot_charging.png) |
+
+| Статистика · 2/3 | Достижения · 3/3 | Система · 4-я строка |
+|:---:|:---:|:---:|
+| ![Статистика](docs/screens/bot_stats_ru.png) | ![Достижения](docs/screens/bot_badges_ru.png) | ![Меню Система](docs/screens/bot_system_radar.png) |
+
+- **Опыт от реальной работы и 6 визуальных рангов** · Каждый инструмент автоматически начисляет XP: `Распиновка` (`+8` чистый обжим / `+10` пойман дефект), `Повтор / Контакт RX` (`+4` / `+12` за сбой), `Обжим QC XT` (`+6`), `Поиск / Smart Scan` (`+5` за трассировку ≥10 с), `Порт Flash` (`+6`), `Длина / Диагностика` (`+8` / `+12` при разбросе + километраж кабеля), `PoE / График PoE` (`+8` / `+12` за провал ≥3 В), `Монитор / Качество связи` (`+6` / `+12` за 1 Гбит/с / `+10` за обрыв или IDLE) и `Темп. МК` (`+3`). По мере роста от **Стажёра** → **Обжимщика** → **Монтажника** → **Инженера СКС** → **Мастера линков** → **Архитектора** (`LV 1–99`) у робота обновляются антенна, пояс, кримпер, щуп и корона.
+- **Живые реакции без наказаний** · Робот реагирует на зарядку по USB, низкий АКБ, нагрев и холод кристалла МК, пойманные дефекты, активную серию тестов и сон при простое. Кнопка `[M]` на странице `1/3` — дружеское приветствие. Прогресс никогда не сгорает и не блокирует замеры.
+- **8 достижений (`+20 XP` за каждое)** · `Первый обжим`, `Охотник сбоев` (5+ дефектов), `Первый 1G`, `Заряд PoE`, `Плавающий` (Wiggle RX), `Клуб 1 км` (1000 м кабеля), `Следопыт` (5+ поисков/Flash) и `Герой смены` (10+ тестов за смену или 50+ всего).
+- **Переключатель и бережное сохранение во Flash** · В темах `AAP Radar` и `AAP Vector` на главном экране отображается мини-робот. В **Система → Опции AAP → Напарник** режим можно выключить (`Выкл`) для строгого служебного вида (скрывает мини-HUD и ставит XP на паузу без потери данных). Профиль (32 байта с контрольной суммой) записывается при штатном выключении в ту же 2 КБ страницу настроек (`0x0807F900`) без лишних циклов стирания Flash. Сброс прогресса — `Долго [M]` → `[M]` на странице `3/3`. Подробнее в [руководстве на стр. 23](docs/pdf/ru/01_LPM-10A_AAP_018_003_RU.pdf#page=23).
+
+## Три темы оформления и температура МК
 
 **System → AAP Settings → Theme** · Выбор стрелками ← →. Для сохранения штатно выключите прибор удержанием Power.
 
@@ -25,24 +42,24 @@
 |:---:|:---:|:---:|
 | ![FNIRSI/AAP](docs/screens/classic_menu.png) | ![Radar](docs/screens/radar_ru.png) | ![Vector](docs/screens/vector_ru.png) |
 
-**Radar** · ↑ ↓ выбирают строку, ← → переходят на четыре позиции. **Vector** · контрастный селектор и плитки со скошенными углами. В обеих темах сверху видны звук, загрузка CPU, температура МК, напряжение и десять делений заряда. В центре осталось место для метки порта Scan.
+**Radar** · ↑ ↓ выбирают строку, ← → переходят на четыре позиции. **Vector** · контрастный селектор и плитки со скошенными углами. В обеих темах сверху видны звук, загрузка CPU, температура МК, напряжение, десять делений заряда и опциональный мини-аватар Напарника. В центре осталось место для метки порта Scan.
 
-| QC Test XT · ← → T568A/B | Температура МК · Сведения 3/3 | Выбор темы |
+| QC Test XT · ← → T568A/B | Температура МК · Сведения 3/3 | Опции AAP · тема и бот |
 |:---:|:---:|:---:|
-| ![Обжим в Radar](docs/screens/radar_qc_ru.png) | ![Температура МК](docs/screens/mcu_temp.png) | ![Опции AAP](docs/screens/radar_theme.png) |
+| ![Обжим в Radar](docs/screens/radar_qc_ru.png) | ![Температура МК](docs/screens/mcu_temp.png) | ![Опции AAP](docs/screens/bot_settings_ru.png) |
 
-**Температура МК** · Откройте «Сведения», нажмите ←, затем [M] для запуска или остановки. Вверху видны целые градусы, на странице замера — десятые, минимум, максимум и коды АЦП. Датчик измеряет температуру кристалла. Подробнее в [руководстве на стр. 21–22](docs/pdf/ru/01_LPM-10A_AAP_017_003_RU.pdf#page=21).
+**Температура МК** · Откройте «Сведения», нажмите ←, затем [M] для запуска или остановки. Вверху видны целые градусы, на странице замера — десятые, минимум, максимум и коды АЦП. Датчик измеряет температуру кристалла. Подробнее в [руководстве на стр. 21–22](docs/pdf/ru/01_LPM-10A_AAP_018_003_RU.pdf#page=21).
 
 ## Сравнение экранов
 
-Кадры эмулятора, 240 × 320. В каждой паре слева заводская TX 2.0.9, справа AAP TX 017.
+Кадры эмулятора, 240 × 320. В каждой паре слева заводская TX 2.0.9, справа AAP TX 018.
 
-| FNIRSI 2.0.9 | AAP TX 017 | FNIRSI 2.0.9 | AAP TX 017 |
+| FNIRSI 2.0.9 | AAP TX 018 | FNIRSI 2.0.9 | AAP TX 018 |
 |:---:|:---:|:---:|:---:|
-| **Распиновка**<br>![FNIRSI 2.0.9 · Распиновка](docs/screens/fnirsi_wire.png) | **Распиновка**<br>![AAP TX 017 · Распиновка](docs/screens/en_rx.png) | **Главное меню**<br>![FNIRSI 2.0.9 · Главное меню](docs/screens/fnirsi_menu.png) | **Главное меню**<br>![AAP TX 017 · Главное меню](docs/screens/tile01.png) |
-| **Поиск кабеля**<br>![FNIRSI 2.0.9 · Поиск кабеля](docs/screens/fnirsi_scan.png) | **Smart Scan**<br>![AAP TX 017 · Smart Scan](docs/screens/smart_auto.png) | **Поиск порта**<br>![FNIRSI 2.0.9 · Поиск порта](docs/screens/fnirsi_flash.png) | **Flash · Custom**<br>![AAP TX 017 · Flash · Custom](docs/screens/pulse.png) |
-| **Длина пар**<br>![FNIRSI 2.0.9 · Длина пар](docs/screens/fnirsi_length.png) | **Длина пар**<br>![AAP TX 017 · Длина пар](docs/screens/aap_length.png) | **Скорость**<br>![FNIRSI 2.0.9 · Скорость](docs/screens/fnirsi_speed.png) | **Скорость**<br>![AAP TX 017 · Скорость](docs/screens/en_stock_speed.png) |
-| **PoE**<br>![FNIRSI 2.0.9 · PoE](docs/screens/fnirsi_poe.png) | **PoE**<br>![AAP TX 017 · PoE](docs/screens/en_stock_poe.png) | **Настройки**<br>![FNIRSI 2.0.9 · Настройки](docs/screens/fnirsi_settings.png) | **Система**<br>![AAP TX 017 · Система](docs/screens/open11.png) |
+| **Распиновка**<br>![FNIRSI 2.0.9 · Распиновка](docs/screens/fnirsi_wire.png) | **Распиновка**<br>![AAP TX 018 · Распиновка](docs/screens/en_rx.png) | **Главное меню**<br>![FNIRSI 2.0.9 · Главное меню](docs/screens/fnirsi_menu.png) | **Главное меню**<br>![AAP TX 018 · Главное меню](docs/screens/tile01.png) |
+| **Поиск кабеля**<br>![FNIRSI 2.0.9 · Поиск кабеля](docs/screens/fnirsi_scan.png) | **Smart Scan**<br>![AAP TX 018 · Smart Scan](docs/screens/smart_auto.png) | **Поиск порта**<br>![FNIRSI 2.0.9 · Поиск порта](docs/screens/fnirsi_flash.png) | **Flash · Custom**<br>![AAP TX 018 · Flash · Custom](docs/screens/pulse.png) |
+| **Длина пар**<br>![FNIRSI 2.0.9 · Длина пар](docs/screens/fnirsi_length.png) | **Длина пар**<br>![AAP TX 018 · Длина пар](docs/screens/aap_length.png) | **Скорость**<br>![FNIRSI 2.0.9 · Скорость](docs/screens/fnirsi_speed.png) | **Скорость**<br>![AAP TX 018 · Скорость](docs/screens/en_stock_speed.png) |
+| **PoE**<br>![FNIRSI 2.0.9 · PoE](docs/screens/fnirsi_poe.png) | **PoE**<br>![AAP TX 018 · PoE](docs/screens/en_stock_poe.png) | **Настройки**<br>![FNIRSI 2.0.9 · Настройки](docs/screens/fnirsi_settings.png) | **Система**<br>![AAP TX 018 · Система](docs/screens/open11.png) |
 
 **Length** · Одинаковые входные данные. На паре 1–2 заводской экран показывает 13 м, AAP — 12,5 м.
 
@@ -74,7 +91,7 @@
 
 ## Заводская прошивка и AAP
 
-**База FNIRSI** — TX 2.0.9 и RX 3.0.1. **AAP** — TX 017 и RX 003 с доработками R3 от shtaba09.
+**База FNIRSI** — TX 2.0.9 и RX 3.0.1. **AAP** — TX 018 и RX 003 с доработками R3 от shtaba09.
 
 ### Поиск кабеля и работа со щупом
 
@@ -113,13 +130,14 @@
 | **PoE Scope** | — | График запуска, масштаб, курсоры A/B для Δt и ΔV. Минимум, среднее, максимум. Последние 6 просадок от 3 В со временем восстановления. |
 | **Темы экрана** | — | FNIRSI/AAP, AAP Radar и AAP Vector. |
 | **MCU Temp** | — | Температура кристалла, минимум и максимум, коды АЦП, опорное напряжение и счётчик замеров. |
+| **Напарник (Field Bot)** | — | Анимированный инженер-робот-тестер: опыт от реальных тестов, 6 рангов, живые реакции, статистика, 8 достижений и переключатель Вкл/Выкл. |
 
 ### Меню и питание TX
 
-- **Навигация** · 12 пунктов по разъёмам. Зелёная метка указывает порт. XT обозначает расширенные штатные тесты, AAP обозначает новые утилиты.
-- **Экран** · EN/RU в System → Settings → Language. Тема в System → AAP Settings. Растровые шрифты во всех утилитах. В About есть QR-код проекта.
+- **Навигация** · 12 пунктов по разъёмам. Зелёная метка указывает порт. XT обозначает расширенные штатные тесты, AAP обозначает новые утилиты. Долгое ↑ из главного меню сразу открывает Напарника.
+- **Экран** · EN/RU в System → Settings → Language. Тема и переключатель Напарника в System → AAP Settings. Растровые шрифты во всех утилитах. В About есть QR-код проекта.
 - **Светодиод под экраном** — синий в меню и при ожидании, зелёный при успешном результате, красный при сбое. В Flash повторяет фазу индикатора на экране.
-- **При выключении сохраняются** тема, язык (RU/EN), T568A/B, NVP, ZERO, частота Analog, звук оповещений и порог скорости.
+- **При выключении сохраняются** тема, язык (RU/EN), T568A/B, NVP, ZERO, частота Analog, звук оповещений, порог скорости и профиль Напарника (XP, счётчики, достижения, Вкл/Выкл).
 - **Аккумулятор** — 10 ступеней заряда, красная шкала при ≤ 20%. В **System Info** — график до 64 замеров, напряжение, минимум и максимум, время работы и PHY ID.
 - **Отключение TX** — порог 3150 мВ, отсчёт 30 с. Заводская версия запускает таймер после одного низкого замера, AAP — после трёх подряд. Отмена при 3250 мВ или подключении зарядки.
 

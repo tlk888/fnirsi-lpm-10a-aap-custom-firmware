@@ -8,7 +8,7 @@ static U pick(void){
 U fits(H shape,int x,int y){
  for(U i=0;i<9;i++)if(shape&(1u<<i)){
   int xx=x+(int)(i%3),yy=y+(int)(i/3);
-  if((U)xx>=8||(U)yy>=14||((X.grid[yy]>>(4*xx))&15))return 0;
+  if((U)xx>=8||(U)yy>=14||((X.store.grid[yy]>>(4*xx))&15))return 0;
  }
  return 1;
 }
@@ -19,15 +19,15 @@ static void spawn(void){
 }
 EXT void settle(void){
  for(int i=0;i<9;i++)if(X.shape&(1u<<i))
-  X.grid[X.line+i/3]|=(1u+X.kind15%5)<<(4*(X.col+i%3));
+  X.store.grid[X.line+i/3]|=(1u+X.kind15%5)<<(4*(X.col+i%3));
  int to=14;U cleared=0;
  for(int y=13;y>=0;y--){
-  U v=X.grid[y],occupied=v|(v>>1)|(v>>2);
+  U v=X.store.grid[y],occupied=v|(v>>1)|(v>>2);
   if((occupied&0x11111111)==0x11111111){
    cleared++;
-  }else X.grid[--to]=v;
+  }else X.store.grid[--to]=v;
  }
- while(to)X.grid[--to]=0;
+ while(to)X.store.grid[--to]=0;
  X.lines+=cleared;
  X.score+=cleared*(cleared+1)/2;
  if(X.score>X.best)X.best=X.score;
@@ -42,7 +42,7 @@ static EXT void board(void){
  int end=X.line;
  while(fits(shape,X.col,end+1))end++;
  for(int j=0;j<14;j++){
-  U row=X.grid[j];
+  U row=X.store.grid[j];
   for(int i=0;i<8;i++){
    U v=row&15;row>>=4;
    int x=14+i*16,y=63+j*15;
@@ -70,7 +70,7 @@ static EXT void board(void){
 }
 static EXT void play(int k){
  if(k==-1||(k==4&&X.paused>=2)){
-  for(int j=0;j<14;j++)X.grid[j]=0;
+  for(int j=0;j<14;j++)X.store.grid[j]=0;
   X.lines=X.score=X.paused=X.step=0;X.seed=ticks^X.seed;X.next=pick();spawn();
   sheet("Wire Drop");
   if(X.theme){

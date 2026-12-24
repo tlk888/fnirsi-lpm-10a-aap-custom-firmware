@@ -2,7 +2,7 @@
 
 | Format / Формат | English | Русский |
 |---|---|---|
-| A4 · clickable contents / содержание | [Full handbook, 22 pages](pdf/en/01_LPM-10A_AAP_017_003_EN.pdf) | [Подробное руководство, 22 стр.](pdf/ru/01_LPM-10A_AAP_017_003_RU.pdf) |
+| A4 · clickable contents / содержание | [Full handbook, 23 pages](pdf/en/01_LPM-10A_AAP_018_003_EN.pdf) | [Подробное руководство, 23 стр.](pdf/ru/01_LPM-10A_AAP_018_003_RU.pdf) |
 | 90 × 160 mm · duplex | [Pocket card](pdf/en/02_Case_90x160mm.pdf) | [Вкладыш](pdf/ru/02_Case_90x160mm.pdf) |
 | 47 × 118 mm | [TX sticker](pdf/en/03_TX_47x118mm.pdf) | [Наклейка TX](pdf/ru/03_TX_47x118mm.pdf) |
 | 120 × 20 mm | [RX sticker](pdf/en/04_RX_120x20mm.pdf) | [Наклейка RX](pdf/ru/04_RX_120x20mm.pdf) |
@@ -11,4 +11,4 @@ Print at actual size, 100%. For the portrait card flip on the long edge. Print a
 
 Печатайте в масштабе 100% без подгонки. Вкладыш переворачивайте по длинной стороне. Перед ламинацией и печатью на самоклейке проверьте бумажную пробу линейкой. В обоих руководствах совпадают номера страниц, схемы и снимки экранов на английском языке. Нажмите строку на странице 2 или 20 для перехода к нужному разделу.
 
-Pages 21–22 cover display themes and MCU temperature. / На страницах 21–22 разобраны темы оформления и температура МК.
+Pages 21–23 cover display themes, MCU temperature and the Field Bot companion. / На страницах 21–23 разобраны темы оформления, температура МК и робот-напарник.
